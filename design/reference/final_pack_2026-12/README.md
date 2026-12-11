@@ -15,7 +15,9 @@ vendor/               Vendor app: Issues for you only (sheets), added 9 Dec
 pass_desk/            Pass Desk staff app (Home, Alerts, Me): 14 frames, README, Claude Code prompt
 guardian/             Guardian app (sign in to past answers): 21 frames, README, Claude Code prompt
 warden/               Warden app (Queue, Out now, Escalated, History, Search): 28 frames + flow map, README, Claude Code prompt
+flow_maps/            one flow map per feature, every role (SVG, PNG); written out in FLOW_MAPS.md
 OPEN_DECISIONS.md     every open decision in one list
+CHANGES_6_TO_11_DEC.md  everything that changed 6 to 11 Dec, by role
 PRASAD_REVIEW_MAP.md  Prasad's 7 remarks -> where each is answered
 ```
 Every folder has `svg/`, `png/` and a `README.md` with: the workflow, what changed, the frames, rules applied, open decisions, what is not verified, and a Claude Code prompt (admin) or a branch name (student).
@@ -34,6 +36,8 @@ Every folder has `svg/`, `png/` and a `README.md` with: the workflow, what chang
 - Kitchen Home controls (9 Dec): `kitchen/` has Start now, Meal is live and the Close meal sheet. Also new: Community issue detail and Comments, loading, offline and hidden states, Warden empty, offline and no results, Guardian error states and Ask to change.
 
 - 11 Dec: **no Food Head role** (the Admin does shortages, SOS and staff passwords); pass code changes every 10 s; Kitchen Closed state, Warden empty states and the Ask to change return path, Guardian Out of tries and a note that a warden may compare videos. Every screen in the Figma prototype is now connected (796 taps) with new push, back and sheet animations: see `PROTOTYPE_NOTES.md`.
+
+- 11 Dec: flow maps for every feature in every role (`flow_maps/`, `FLOW_MAPS.md`) and a change log by role (`CHANGES_6_TO_11_DEC.md`).
 
 ## Build order (admin)
 1. `admin/today/` (removes the old tab bar and Students) 2. `admin/more/` 3. `admin/community/issues/`, `announcements/`, `polls/` 4. `admin/menu/` 5. `admin/rewards/`.
