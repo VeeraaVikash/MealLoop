@@ -1,5 +1,7 @@
 # Component catalog
 
+> **15 December 2026.** Component names and examples are from the `ios/` prototype and still mention `SupervisorCopy`; that role was removed in December and its copy goes with the redesign. The redesign frontend (`MealLoop-mess`) has its own component set.
+
 The shared UI components for Parts 3 to 6. Search here before you build anything. They live in `ios/MealLoop/DesignSystem/Components/`.
 
 Every component takes data and closures. None of them fetch, decide a business rule or hold sample data, so all wording comes from your feature's `<Feature>Copy` enum.

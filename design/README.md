@@ -15,7 +15,9 @@ Figma: https://www.figma.com/design/nzzTAm9YnJRSdKEeYUWUEb/MealLoop
 | 08 Voice & Patterns | Glossary, format rules, UX patterns and the Copy check table |
 | 99 Archive | Frames replaced by newer ones (moved, not deleted) |
 
-`tokens.json` is from the first (v1) system and is out of date. The source of truth is the variable collections in the Figma file.
+`tokens.json` was removed in December 2026 (it was from the first system and out of date). The source of truth is the variable collections in the Figma file and `ios/MealLoop/DesignSystem/Tokens/`.
+
+**December 2026.** The current design is Figma page "16 Redesign 9 Dec" and its pack in [`reference/final_pack_2026-12/`](reference/final_pack_2026-12/README.md) (documents only: a README per role, the decisions, flow maps and the older specs in `specs/`). The older packs and the audit exports were removed from the working tree; they are in git history at commit `44da52f`. Pages 04 to 08 above describe the October and November student design.
 
 ## Direction: "Lab"
 
