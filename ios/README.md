@@ -1,12 +1,12 @@
 # MealLoop iOS
 
 SwiftUI app, minimum iOS 17, one app target (`MealLoop`) and one unit-test target (`MealLoopTests`). Structure and
-rules: [`docs/REPOSITORY_STRUCTURE.md`](../docs/REPOSITORY_STRUCTURE.md). This file is the one place for setup.
+rules: `docs/REPOSITORY_STRUCTURE.md`. This file is the one place for setup.
 
 > **Verified on 2026-11-11** (Xcode 27.2 27B52, iPhone 18 Pro Max and iPhone SE simulators, iOS 27.2): Debug tests
 > 821 passed, Review tests 821 passed, Release build succeeds. Walkthrough and evidence:
-> [`docs/verification/review/PROGRESS.md`](../docs/verification/review/PROGRESS.md) and
-> [`AUDIT.md`](../docs/verification/review/AUDIT.md).
+> The recorded reports behind this line were removed from the working tree in December 2026 and are in git history
+> (commit `44da52f`, `docs/verification/review/`). This is the earlier prototype: it predates the December redesign.
 
 ## Get the code
 
@@ -34,7 +34,7 @@ git checkout main
 3. **Getting started** is the real sign-in. Students: **Sign in with SRM** → Getting your details → Home.
    Mess staff: **Staff sign in** → Choose your role → What you do → shared password **1234** → Home (3 wrong tries lock
    it). Food Head, Super Admin, Vendor, Guardian, Warden and Gate: **Sign in with email** under the roles; accounts are
-   in [`docs/PRESENTER_ACCOUNTS.md`](../docs/PRESENTER_ACCOUNTS.md).
+   in `docs/PRESENTER_ACCOUNTS.md`.
 4. **Demo states.** The small **Demo** chip on Welcome (and on the Guardian page), or the **Demo states** row in Me, You
    or More, opens a sheet:
    - **Getting started** signs out and opens a sign-in step, including a one-time failed SRM sign-in.

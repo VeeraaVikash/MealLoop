@@ -15,7 +15,7 @@ git checkout main
 ```
 
 No image files may be committed outside `ios/` (the app's own asset catalogs); the commit-rules CI check fails a push
-that adds one. Design images live in a separate design repository, `MealLoop-design`, which is being set up.
+that adds one. Design frames stay in Figma and in the design pack zip, not in this repository.
 
 ## The workflow: one branch, `main`
 
@@ -58,8 +58,7 @@ Never touch another person's or session's worktree, and never overwrite uncommit
 
 ## Run the tests
 
-From the repository root, with an iPhone simulator id (commands as recorded in
-`docs/verification/outings/REPORT.md`, Validation, and `docs/verification/outings-staff/REPORT.md`, Tests):
+From the repository root, with an iPhone simulator id (the same commands the CI workflow runs):
 
 ```
 xcodebuild test -project ios/MealLoop.xcodeproj -scheme MealLoop -configuration Debug \
@@ -70,8 +69,7 @@ xcodebuild build -project ios/MealLoop.xcodeproj -scheme MealLoop -configuration
   -destination "generic/platform=iOS Simulator"
 ```
 
-The latest recorded results: Debug 804 tests, 760 passed, 0 failed, 44 skipped; Review 802, 759, 0, 43
-(`docs/verification/outings-staff/REPORT.md`). Never claim a build or test passes unless you ran it and can show the
+The last recorded results (November 2026, in git history at commit `44da52f`, `docs/verification/outings-staff/REPORT.md`): Debug 804 tests, 760 passed, 0 failed, 44 skipped; Review 802, 759, 0, 43. They have not been re-recorded since. Never claim a build or test passes unless you ran it and can show the
 result (`CLAUDE.md`, Scope and honesty).
 
 ## Report a bug

@@ -39,7 +39,7 @@ It matches the named reference image; uses the shared models and contracts; navi
 
 ## Definition of Done report (end every implementation task with it)
 1. Feature completed (and what is not).
-2. Design reference followed (name the image from `design/reference/` or `design/audit/export*/`).
+2. Design reference followed (name the frame from the December pack (`design/reference/final_pack_2026-12/<role>/README.md`, frame file name) or the Figma frame).
 3. Files created or modified.
 4. Shared components reused or added.
 5. Contracts or models changed (repository protocols, `ios/MealLoop/Domain/`, OpenAPI).
