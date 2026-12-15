@@ -2,6 +2,8 @@
 
 - Status: Proposed (2026-10-23). Documentation only; no backend code exists.
 
+> **Update (15 December 2026):** still Proposed. The first slice that will exercise this shape is planned for 14 to 17 December 2026 (a Student answer saved and counted for Admin, three operations) and is described in [ADR-006](ADR-006-december-2026-decisions.md) and [`../PLAN.md`](../PLAN.md). No backend code is merged.
+
 ## Context
 
 The backend must serve the iOS app now and Android later, integrate with iOS by 13 December 2026, and be working with a database by External Review 4 (27 to 29 January 2027). The team is four developers. The pilot is a single mess. Core dining must keep working when AI is unavailable, scans must never be counted twice, and an unverified scan must never look recorded.
