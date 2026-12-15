@@ -52,7 +52,7 @@ Status values: **PENDING REVIEW** (an artifact exists but has not been reviewed 
 
 ## 3. Contradictions and obsolete statements
 
-Authoritative rows are in [`OPEN_DECISIONS.md`](../OPEN_DECISIONS.md#conflicts). Status shows what this synchronization did.
+Authoritative rows are in [`OPEN_DECISIONS.md`](../OPEN_DECISIONS.md). Status shows what this synchronization did.
 
 | ID | Contradiction | Status |
 |---|---|---|
