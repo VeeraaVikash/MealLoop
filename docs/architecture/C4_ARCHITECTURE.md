@@ -1,6 +1,6 @@
 # MealLoop — C4 Architecture (Review Draft)
 
-**Version:** 0.3 · **Date:** 2026-10-24 · **Overall status:** the architecture is STILL UNDER REVIEW and is not implemented. Only C1 is owner approved.
+**Version:** 0.4 · **Date:** 2026-12-15 · **Overall status:** the architecture is STILL UNDER REVIEW and is not implemented. Only C1 is owner approved.
 
 **Review sequence:** PRD → NFR → C1 → C2 → C3 → selective C4 → ADRs → data model and API contracts  
 **First pilot:** Meenakshi Girls' Mess, SRMIST Kattankulathur
@@ -28,6 +28,15 @@
 
 ## C1 — System context
 
+### Update, 15 December 2026
+
+The owner changed three of the C1 decisions below on 9 to 11 December 2026 ([ADR-006](../adr/ADR-006-december-2026-decisions.md)). The approval text is kept as it was recorded; read it with these changes:
+
+- **Roles.** There is no Supervisor and no Food Head. The Admin resolves shortages and SOS cases and handles problem reports; Kitchen Staff start and close the meal; Super Admin is a scope inside Admin. Nine app roles. Where the text and diagrams below say Food Head / Admin, read Admin; where they say Supervisor, read Kitchen Staff (meal start and close) or Admin (shortages, SOS, problem reports).
+- **Vendor (decisions 4 and 5).** The vendor is still a restricted MealLoop user and not an API integration, but it no longer sees the approved headcount or acknowledges it. It sees the issues the Admin sends and replies Will fix or Can't fix. The approved headcount goes to Kitchen Staff only.
+- **Placeholders for the next diagram (task T01 of [`../PLAN.md`](../PLAN.md)).** Three pieces are to be placed on the wider architecture diagram and each is marked undecided: the Guardian App Clip (Prasad's remark 1; real registration or a local demo), the scanner's offline storage (the pilot rule today is never record offline; see the offline scan policy in [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md)), and private attachments (guardian video and other sensitive files, [ADR-003](../adr/ADR-003-approved-platform-backend-security.md) A6; the December pack keeps the guardian video on the phone for the speech check and keeps the uploaded video 30 days).
+- **First backend slice (planned).** One Spring Boot server and one PostgreSQL database serving a Student answer and the Admin count ([ADR-006](../adr/ADR-006-december-2026-decisions.md)). Nothing is built.
+
 ### C1 owner approval
 
 The repository owner explicitly approved **C1 — System Context** on **24 October 2026**. Approved diagram (editable, Eraser): [C1 — System Context](https://app.eraser.io/workspace/dtLAj6uiBc7Gl2OndSW2?diagram=mfEHZZ5nqX1EL8ZrddzQ&layout=canvas). The Mermaid diagram below is the in-repository equivalent.
@@ -35,28 +44,27 @@ The repository owner explicitly approved **C1 — System Context** on **24 Octob
 Approved C1 decisions:
 
 1. Students and Super Admins use SRM SSO, subject to SRM IT integration feasibility.
-2. Other operational users (Food Head / Admin, Supervisor, Kitchen Staff, Door Scanner Staff, Pass Desk Staff, Warden, Gate Security) and the Vendor have individual MealLoop-managed accounts.
-3. Super Admin manages account provisioning and permissions; Food Head / Admin has separate operational responsibilities and no Super Admin privileges.
+2. Other operational users (Admin, Kitchen Staff, Door Scanner Staff, Pass Desk Staff, Warden, Gate Security) and the Vendor have individual MealLoop-managed accounts.
+3. The Super Admin scope manages account provisioning and permissions; an Admin account without that scope has operational responsibilities only. (Originally a separate Super Admin role; inside Admin since 9 December 2026.)
 4. The Vendor is a restricted MealLoop user, not an external vendor API integration.
-5. The Vendor sees approved headcounts and authorized updates for its assigned mess and acknowledges receipt.
+5. The Vendor sees the issues the Admin sends for its assigned mess and replies Will fix or Can't fix. (Originally: approved headcounts and acknowledging receipt; changed 9 December 2026.)
 6. Notifications may use external providers, but MealLoop retains the authoritative event records.
 7. Guardian authority comes from institutionally verified contact information or an approved correction.
 8. The existing manual outing procedure remains available.
 
 **Limits of this approval.** Owner approval of these system boundaries is **not** SRM approval, **not** production-readiness certification and **not** verification that any external integration is available. SRM SSO feasibility, the guardian authentication mechanism, the notification provider, hosting and provider choices, vendor acknowledgment rules (deadline, escalation, fallback, and whether a later update supersedes an earlier acknowledgment) and guardian-evidence privacy policy all remain open (see [`OPEN_DECISIONS.md`](../OPEN_DECISIONS.md)). Approving C1 does not approve C2, C3, C4, ADR-002, the backend proposal, the OpenAPI draft or any backend technology.
 
-**Pending correction to the Eraser artifact (not applied).** The approved Eraser diagram labels the Supervisor relationship "Start and close meals, record shortages and SOS". The accurate wording is: the Supervisor starts and closes meals, resolves shortages and handles SOS incidents (OPEN_DECISIONS R6). This document uses the corrected wording; the Eraser diagram was deliberately not edited and still needs an owner-authorized label change. Its legend also reads "confirmed direction" versus "unverified or institutional dependency"; the legend below is the authoritative wording.
+**Eraser artifact (not applied).** The approved Eraser diagram was drawn in October and still shows a Supervisor and a Food Head, and a vendor that receives the headcount. It is not updated here; the Mermaid diagram below is current.
 
 ### People and external systems
 
 **Internal actors (MealLoop users).** Every internal actor, including the vendor, is a user of MealLoop with a MealLoop identity.
 
 - **Student:** views the menu, submits meal intentions, shows the entry QR, reports issues, views eligible credits, requests outings.
-- **Super Admin:** a separate role for system-level identity and institutional configuration: account provisioning, role assignment, scope changes, account deactivation and password-reset initiation. The detailed permission matrix is OPEN. Super Admin cannot read any user's password.
-- **Food Head / Admin:** manages operational mess workflows (headcount approval and handoff to the vendor, menus, reports). Does **not** have Super Admin privileges.
-- **Supervisor:** starts and closes the meal for the mess, resolves shortages and handles SOS incidents, within their assigned mess.
-- **Kitchen Staff, Door Scanner Staff, Pass Desk Staff:** mess operations, within their assigned mess.
-- **Vendor (restricted account):** signs in to its own restricted MealLoop account, views the approved headcount for its assigned mess and any authorized update, and acknowledges receipt. The vendor is **not** an external system and there is **no direct vendor API**. The vendor receives an approved headcount only.
+- **Super Admin scope (inside Admin):** system-level identity and institutional configuration: account provisioning, role assignment, scope changes, account deactivation and password-reset initiation. The detailed permission matrix is OPEN. It cannot read any user's password.
+- **Admin:** manages operational mess workflows (headcount approval and sending it to Kitchen Staff, shortages, SOS closing, problem reports, Community, menus, rewards, reports, shared staff passwords).
+- **Kitchen Staff, Door Scanner Staff, Pass Desk Staff:** mess operations, within their assigned mess. Kitchen Staff also start the meal early and close it.
+- **Vendor (restricted account):** signs in to its own restricted MealLoop account, sees the issues the Admin sends for its assigned mess and replies. The vendor is **not** an external system and there is **no direct vendor API**, and the vendor never sees the headcount.
 - **Guardian:** reviews and accepts or rejects an outing request via mobile web; acceptance starts the separately handled verification evidence. Guardian authentication is an unresolved design problem. *Note (1 November 2026): the owner's later client-platform decision puts the Guardian inside the one native iOS application (ADR-003, A1); the mobile-web wording in this approved C1 text is under review (C-34, P78).*
 - **Warden and Gate Security:** scoped to their authorized hostel or block and outgoing pass events.
 
@@ -79,9 +87,7 @@ Solid arrows are direct use. Dashed arrows are unverified integrations or instit
 flowchart LR
   subgraph users["MealLoop users"]
     stu["Student"]
-    sa["Super Admin"]
-    fh["Food Head / Admin"]
-    sup["Supervisor"]
+    fh["Admin (includes Super Admin scope)"]
     kit["Kitchen Staff"]
     door["Door Scanner Staff"]
     pd["Pass Desk Staff"]
@@ -113,10 +119,9 @@ flowchart LR
 | Actor or external system | What it does | How it authenticates | Status |
 |---|---|---|---|
 | Student | Meal answers, entry QR, reports, credits, outing requests | SRM SSO | Confirmed direction; SSO feasibility unverified |
-| Super Admin | Account provisioning, role assignment, scope changes, deactivation, password-reset initiation; cannot read passwords | SRM SSO | Confirmed direction (separate role); SSO feasibility unverified; detailed permission matrix open |
-| Food Head / Admin | Headcount approval and handoff, menus, reports; no Super Admin privileges | MealLoop-managed account (email and password) | Confirmed direction |
-| Supervisor | Starts and closes meals, resolves shortages, handles SOS incidents | MealLoop-managed account | Confirmed direction |
-| Kitchen Staff | Counts, shortages, waste reports | MealLoop-managed account | Confirmed direction |
+| Admin with Super Admin scope | Account provisioning, role assignment, scope changes, deactivation, password-reset initiation; cannot read passwords | SRM SSO (feasibility unverified) | Confirmed direction (scope inside Admin since 9 Dec 2026); SSO feasibility unverified; detailed permission matrix open |
+| Admin | Headcount approval and sending it to Kitchen Staff, shortages, SOS closing, problem reports, Community, menus, rewards, reports | MealLoop-managed account (email and password) | Confirmed direction |
+| Kitchen Staff | Receives the approved headcount; starts and closes meals; counts, shortages, waste reports | MealLoop-managed account | Confirmed direction |
 | Door Scanner Staff | Entry scanning | MealLoop-managed account | Confirmed direction |
 | Pass Desk Staff | Special-pass checks | MealLoop-managed account | Confirmed direction |
 | Vendor (restricted account) | Views the approved headcount and authorized updates for its assigned mess; acknowledges receipt | MealLoop-managed account | Confirmed direction; acknowledgment rules, deadline, escalation and fallback open |
@@ -152,7 +157,7 @@ flowchart LR
 
 | Area | Approved |
 |---|---|
-| Client | One native SwiftUI iOS application with role-aware navigation for all 11 roles, including Guardian. A future Android client in Kotlin with Jetpack Compose. Android and iOS share backend API contracts, not UI code |
+| Client | One native SwiftUI iOS application with role-aware navigation for all nine roles (11 in October), including Guardian. A future Android client in Kotlin with Jetpack Compose. Android and iOS share backend API contracts, not UI code |
 | Backend | Spring Boot (Java) modular monolith; PostgreSQL for structured persistent data; private object storage for guardian videos and sensitive attachments; no premature microservices, Kafka, Kubernetes or Redis dependency |
 | Security | Spring Security; signed JWT access tokens with RS256 and a 15-minute lifetime; rotating opaque refresh tokens; RBAC plus resource and scope authorization |
 
@@ -187,7 +192,7 @@ flowchart TB
   api -. "Nonblocking advisory input/output only" .-> ai
 ```
 
-**Superseded element (1 November 2026).** The diagram above shows Guardian as a separate mobile-web client. The owner has since approved one native iOS application for all 11 roles, including Guardian (ADR-003, A1). The diagram is not redrawn here because C2 is under review; the conflict is recorded as C-34 and the guardian channel question as P78.
+**Superseded element (1 November 2026).** The diagram above shows Guardian as a separate mobile-web client. The owner has since approved one native iOS application for all roles, including Guardian (ADR-003, A1). The diagram is not redrawn here because C2 is under review; the conflict is recorded as C-34 and the guardian channel question as P78.
 
 ### Container responsibilities and boundaries
 
@@ -213,13 +218,13 @@ flowchart TB
 5. Only the successful committed response can display **Recorded**. A timeout may require an idempotent status check before retry; it is never assumed failed or successful.
 6. Staff read models and notifications update subsequently. Stale interfaces cannot override server state.
 
-**Admin headcount and vendor handoff (the vendor is a MealLoop user):**
-1. The Food Head reviews the forecast; the live forecast and the cutoff forecast are preserved.
-2. The Food Head approves or adjusts a separately recorded headcount with an audit reason. It is never approved automatically.
-3. MealLoop makes **that approved headcount** available to the authorized vendor account for the assigned mess. There is no direct vendor API.
-4. The vendor signs in, views the approved headcount and any later authorized update, and acknowledges receipt.
-5. MealLoop stores the publication and the acknowledgment history with actor and time. Publishing is never acknowledgment; a missing acknowledgment is shown as pending, and an acknowledgment is never fabricated.
-6. Actual and final entry counts remain independent. The existing message or call handoff remains the designed interim handoff.
+**Admin headcount and kitchen handoff (changed 9 December 2026; the vendor is not part of it):**
+1. The Admin reviews the forecast; the live forecast and the cutoff forecast are preserved.
+2. The Admin approves or adjusts a separately recorded headcount with an audit reason. It is never approved automatically.
+3. MealLoop sends **that approved headcount** to Kitchen Staff only (Tell students is a toggle; the Kitchen is always told). The vendor does not receive it and there is no direct vendor API.
+4. Kitchen Staff see the headcount and any later change as an update.
+5. MealLoop stores the sending and the history with actor and time. Sending is never shown as seen: Admin Today says the kitchen has not seen it until that is recorded.
+6. Actual and final entry counts remain independent.
 
 **Guardian outing:**
 1. Student request → verified guardian access → Accept or Reject.

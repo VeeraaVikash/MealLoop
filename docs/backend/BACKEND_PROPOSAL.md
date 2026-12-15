@@ -2,6 +2,8 @@
 
 **Status: proposal only.** No backend code exists. The contract is in [`openapi.yaml`](openapi.yaml): 12 first-slice operations (0.1.0, validated with `openapi-spec-validator`) and 21 operations drafted on 15 Nov 2026 (0.2.0, checked for valid YAML and references only). The decision record is [ADR-002](../adr/ADR-002-backend-shape.md).
 
+**Update, 15 December 2026.** Still a proposal: no backend code is merged. The first slice to build is planned for 14 to 17 December ([`../PLAN.md`](../PLAN.md)): a Student answers I'm in, the server stores one current answer per student per meal, and the Admin count goes from 0 to 1. It uses `GET` and `PUT /meals/{mealId}/intentions/me` and `GET /meals/{mealId}/intentions/counts` from [`openapi.yaml`](openapi.yaml) (see the December note in its header for the role names), a sample mess, lunch, two students and an Admin, a cutoff the server enforces, and an integration test that saves, reads back, counts and repeats the save. The December role changes (no Supervisor, no Food Head, the headcount goes to Kitchen Staff only, the Vendor sees issues only) are recorded in [ADR-006](../adr/ADR-006-december-2026-decisions.md).
+
 ## Shape: a modular monolith
 
 One Spring Boot application (Java) with one PostgreSQL database. It is split into modules with hard boundaries, so a module can become a separate service later if there is a clear need.

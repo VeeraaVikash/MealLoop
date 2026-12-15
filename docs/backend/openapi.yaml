@@ -13,6 +13,21 @@ info:
       operation; each is marked "DRAFT 0.2.0". Some 0.1.0 shapes changed to match the domain models (Headcount,
       MealStatus, EntryRequest, EntryRecorded, Shortage). docs/OPEN_DECISIONS.md (NET-5 to NET-12) lists every change.
 
+    December 2026 note (15 Dec 2026, docs/adr/ADR-006-december-2026-decisions.md). The October role names below are
+    not yet regenerated. Read them as follows until the contract is revised for the December roles:
+    - `supervisor`: starting and closing a meal (/start, /close) is Kitchen Staff (`kitchenStaff`); resolving a
+      shortage, seeing its report, reading waste and closing an SOS case (/shortages/.../resolution, /seen,
+      /sos-cases/.../close) is the Admin (`admin`); there is no Supervisor role.
+    - `superAdmin` and "Food Head" are the Admin (`admin`); Super Admin is a scope inside Admin.
+    - `vendor`: the vendor sees only issues the Admin sends and replies; /meals/{mealId}/headcount/publication and
+      /headcount/acknowledgment (a vendor receiving or acknowledging the headcount) are superseded: the approved
+      headcount goes to Kitchen Staff only.
+    - The enum values (Role, StaffRole) and the field `supervisorName` still carry the October names.
+    The first backend slice planned for 14 to 17 Dec 2026 (docs/PLAN.md) uses three existing operations:
+    GET /meals/{mealId}/intentions/me (load the lunch answer), PUT /meals/{mealId}/intentions/me (save or change it)
+    and GET /meals/{mealId}/intentions/counts (the Admin counts). None is implemented. The meal-and-answer read
+    that also returns the lunch name and cutoff is /messes/{messId}/meals and /meals/{mealId}/menu.
+
     Rules that every implementation must keep:
     - Missing values are explicit (`notEntered`, `unavailable`); a missing value is never returned as 0.
     - Writes that must not apply twice (entries, shortages) require an `Idempotency-Key` header. Repeating a request
