@@ -4,9 +4,9 @@ The shared UI components for Parts 3 to 6. Search here before you build anything
 
 Every component takes data and closures. None of them fetch, decide a business rule or hold sample data, so all wording comes from your feature's `<Feature>Copy` enum.
 
-To change one, or to add one, see [Shared files](PARTS_AND_OWNERSHIP.md#shared-files-one-owner-only).
+To change one, or to add one, see Shared files.
 
-**See them:** open `ios/MealLoop/DesignSystem/Gallery/ComponentGalleryView.swift` in Xcode and use the `#Preview` canvas. The gallery exists in Debug only, and the app has no route to it yet. Screenshots of every state are in [`docs/verification/shared-components/`](verification/shared-components/).
+**See them:** open `ios/MealLoop/DesignSystem/Gallery/ComponentGalleryView.swift` in Xcode and use the `#Preview` canvas. The gallery exists in Debug only, and the app has no route to it yet. Screenshots of every state are in `docs/verification/shared-components/`.
 
 ## Which one do I need?
 
@@ -24,7 +24,7 @@ To change one, or to add one, see [Shared files](PARTS_AND_OWNERSHIP.md#shared-f
 
 ## How to adopt MLScreen
 
-`MLScreen.swift`, `MLMotion.swift`, `MLDynamicType.swift`. The scaffold for [the SwiftUI standards](SWIFTUI_STANDARDS.md). Adoption is opt-in, one screen at a time; nothing changes for a screen until you wrap it. **See it:** the gallery page "Screen · MLScreen scaffold" (`MLScreenGalleryView`, Debug only) and the captures in [`docs/verification/foundation-standards/`](verification/foundation-standards/). **First adopters:** Welcome and Staff sign in (`Features/Entry/EntryViews.swift`).
+`MLScreen.swift`, `MLMotion.swift`, `MLDynamicType.swift`. The scaffold for [the SwiftUI standards](SWIFTUI_STANDARDS.md). Adoption is opt-in, one screen at a time; nothing changes for a screen until you wrap it. **See it:** the gallery page "Screen · MLScreen scaffold" (`MLScreenGalleryView`, Debug only) and the captures in `docs/verification/foundation-standards/`. **First adopters:** Welcome and Staff sign in (`Features/Entry/EntryViews.swift`).
 
 1. **Replace the screen's own `ZStack { OrbitBackground(); ScrollView { … } }`** with `MLScreen`. It draws the Orbit background, the `ScrollView`, the large title and subtitle, and `.scrollDismissesKeyboard(.interactively)`.
    ```swift

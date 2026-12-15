@@ -69,7 +69,7 @@ These prerequisites are gates for safe **parallel implementation**; they are not
 ## Evidence / linked draft records
 
 - [Frontend readiness, 1 Nov baseline](../architecture/FRONTEND_READINESS.md).
-- [Proposed repository structure and rules](../REPOSITORY_STRUCTURE.md).
+- Proposed repository structure and rules.
 - [Backend OpenAPI 0.1.0 draft](../backend/openapi.yaml).
 - [ADR-004: earlier open auth/session and delivery options](ADR-004-authentication-session-and-delivery-options.md).
 - `ios/MealLoop/Data/Repositories/Repositories.swift`: currently includes legacy role-password `AuthRepository` and incomplete cross-role stubs.
