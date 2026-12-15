@@ -456,7 +456,7 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Milestone (proposed):** M2
 
-**Related PRD requirements:** [FR-ATT-015](PRD.md#fr-att-015--production-staff-authentication-and-authorization), [FR-ADM-015](PRD.md#fr-adm-015--staff-access-is-managed-by-admin), [FR-OUT-013](PRD.md#fr-out-013--the-warden-decides-on-guardian-approved-requests), [FR-VEN-005](PRD.md#fr-ven-005--the-vendor-account-is-restricted-to-issues-the-admin-sends), [FR-ID-003](PRD.md#fr-id-003--super-admin-manages-accounts-and-roles), [FR-ID-005](PRD.md#fr-id-005--food-head--admin-does-not-have-super-admin-privileges)
+**Related PRD requirements:** [FR-ATT-015](PRD.md#fr-att-015--production-staff-authentication-and-authorization), [FR-ADM-015](PRD.md#fr-adm-015--staff-access-is-managed-by-admin), [FR-OUT-013](PRD.md#fr-out-013--the-warden-decides-on-guardian-approved-requests), [FR-VEN-005](PRD.md#fr-ven-005--the-vendor-account-is-restricted-to-issues-the-admin-sends), [FR-ID-003](PRD.md#fr-id-003--super-admin-manages-accounts-and-roles), [FR-ID-005](PRD.md#fr-id-005--only-an-admin-account-with-the-super-admin-scope-manages-accounts)
 
 **Requirement:** Every protected backend operation must validate identity, action permission, resource ownership and applicable mess/block scope. Roles and mess assignments are scoped: the vendor account sees only the issues the Admin sends for its explicitly assigned mess and never the headcount, and an Admin account without the Super Admin scope cannot perform Super Admin actions.
 

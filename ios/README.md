@@ -33,7 +33,7 @@ git checkout main
    All data is in memory and resets on every launch.
 3. **Getting started** is the real sign-in. Students: **Sign in with SRM** → Getting your details → Home.
    Mess staff: **Staff sign in** → Choose your role → What you do → shared password **1234** → Home (3 wrong tries lock
-   it). Food Head, Super Admin, Vendor, Guardian, Warden and Gate: **Sign in with email** under the roles; accounts are
+   it). Admin (and Food Head in this older code), Super Admin, Vendor, Guardian, Warden and Gate: **Sign in with email** under the roles; accounts are
    in `docs/PRESENTER_ACCOUNTS.md`.
 4. **Demo states.** The small **Demo** chip on Welcome (and on the Guardian page), or the **Demo states** row in Me, You
    or More, opens a sheet:

@@ -447,7 +447,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-ATT-008](#fr-att-008--scanning-is-open-only-while-the-meal-is-in-service)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Scan outcomes 1); [`docs/backend/openapi.yaml`](../docs/backend/openapi.yaml) (POST /meals/{mealId}/entries)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Scan outcomes 1); [`docs/backend/openapi.yaml`](../docs/backend/openapi.yaml) (POST /meals/{mealId}/entries)
 
 #### FR-ATT-003 · Staff can type the last 4 digits when a QR cannot be scanned
 
@@ -462,7 +462,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-ATT-002](#fr-att-002--scanning-a-valid-qr-records-one-entry)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Type the last 4 digits)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Type the last 4 digits)
 
 #### FR-ATT-004 · No decline step; entries without a response are listed separately
 
@@ -477,7 +477,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-ATT-002](#fr-att-002--scanning-a-valid-qr-records-one-entry), [FR-MEAL-004](#fr-meal-004--answering-is-voluntary-and-the-entry-qr-is-never-locked)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Scan outcomes 2); [`design/audit/design_intent.md`](design/design_intent.md) (DOOR SCANNER 2026-10: rule 5)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Scan outcomes 2); [`design/audit/design_intent.md`](design/design_intent.md) (DOOR SCANNER 2026-10: rule 5)
 
 #### FR-ATT-005 · A student is recorded at most once per meal
 
@@ -492,7 +492,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-ATT-002](#fr-att-002--scanning-a-valid-qr-records-one-entry)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Scan outcomes 3); [`docs/backend/openapi.yaml`](../docs/backend/openapi.yaml) (409 already_recorded)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Scan outcomes 3); [`docs/backend/openapi.yaml`](../docs/backend/openapi.yaml) (409 already_recorded)
 
 #### FR-ATT-006 · Invalid and wrong-meal codes are rejected
 
@@ -507,7 +507,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-ATT-002](#fr-att-002--scanning-a-valid-qr-records-one-entry)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Scan outcomes 4)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Scan outcomes 4)
 
 #### FR-ATT-007 · An offline or unverifiable scan is never shown as success
 
@@ -522,7 +522,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-ATT-002](#fr-att-002--scanning-a-valid-qr-records-one-entry)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Scan outcomes 5; Open items 2); owner decision in task prompt
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Scan outcomes 5; Open items 2); owner decision in task prompt
 
 **Note.** For the pilot, an offline scan is never recorded and never shown as success. A future offline queue is deferred and is not part of the pilot. *Superseded by NFR-REL-005 in [`NFR.md`](NFR.md) (the owner is asked to confirm); resolves the former open decision P5 (now R21).*
 
@@ -539,7 +539,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-SUP-001](#fr-sup-001--kitchen-staff-start-the-meal-for-the-mess), [FR-SUP-002](#fr-sup-002--kitchen-staff-close-the-meal-and-it-closes-by-itself)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Meal lifecycle)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Meal lifecycle)
 
 #### FR-ATT-009 · Live entry count is shown as recorded entries only
 
@@ -554,7 +554,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-HC-002](#fr-hc-002--headcount-quantities-are-separate-and-never-merged)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (During the meal); `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Home by meal state: During)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (During the meal); `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Home by meal state: During)
 
 #### FR-ATT-010 · Door staff camera problems have a clear next step
 
@@ -569,7 +569,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-ATT-003](#fr-att-003--staff-can-type-the-last-4-digits-when-a-qr-cannot-be-scanned)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Scan outcomes 6)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Scan outcomes 6)
 
 #### FR-ATT-011 · Door staff can report a problem in one tap
 
@@ -584,7 +584,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-SUP-007](#fr-sup-007--shortage-and-waste-counts-are-the-same-everywhere)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Report a problem)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Report a problem)
 
 #### FR-ATT-012 · Door staff can claim and check an SOS but not close it
 
@@ -599,7 +599,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-SUP-006](#fr-sup-006--only-the-admin-closes-an-sos-case), [FR-FB-004](#fr-fb-004--an-sos-reaches-staff-and-the-admin-safety-case)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (SOS)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (SOS)
 
 #### FR-ATT-013 · Prototype staff entry uses a shared role password
 
@@ -615,7 +615,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** [FR-ATT-015](#fr-att-015--production-staff-authentication-and-authorization), [FR-ID-002](#fr-id-002--other-internal-users-have-individual-mealloop-managed-accounts)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Flow); [`design/audit/design_intent.md`](design/design_intent.md) (DOOR SCANNER 2026-10: rule 9)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Flow); [`design/audit/design_intent.md`](design/design_intent.md) (DOOR SCANNER 2026-10: rule 9)
 
 **Note.** A prototype interaction only (a Debug or Figma behaviour), not an approved production method. Production staff use individual MealLoop-managed accounts (FR-ID-002); the mechanism details are proposed in FR-ATT-015.
 
@@ -632,7 +632,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Dependencies:** none
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (Alerts and Me; Navigation)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Alerts and Me; Navigation)
 
 #### FR-ATT-015 · Production staff authentication and authorization
 
@@ -841,7 +841,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-HC-002](#fr-hc-002--headcount-quantities-are-separate-and-never-merged)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Home by meal state: Before)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Home by meal state: Before)
 
 #### FR-KIT-002 · During the meal the kitchen sees students entered only
 
@@ -857,7 +857,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-ATT-009](#fr-att-009--live-entry-count-is-shown-as-recorded-entries-only), [FR-HC-002](#fr-hc-002--headcount-quantities-are-separate-and-never-merged)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Home by meal state: During); [`design/audit/design_intent.md`](design/design_intent.md) (KITCHEN STAFF 2026-10: Counting rule)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Home by meal state: During); [`design/audit/design_intent.md`](design/design_intent.md) (KITCHEN STAFF 2026-10: Counting rule)
 
 #### FR-KIT-003 · The kitchen reports food running short in one tap
 
@@ -873,7 +873,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-SUP-004](#fr-sup-004--the-admin-follows-up-and-resolves-shortages)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Report food running short)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Report food running short)
 
 #### FR-KIT-004 · Shortage status never claims seen without evidence
 
@@ -888,7 +888,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-KIT-003](#fr-kit-003--the-kitchen-reports-food-running-short-in-one-tap)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Shortage status)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Shortage status)
 
 #### FR-KIT-005 · Waste is recorded only after the meal has ended
 
@@ -903,7 +903,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-SUP-002](#fr-sup-002--kitchen-staff-close-the-meal-and-it-closes-by-itself)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Record waste (after the meal only))
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Record waste (after the meal only))
 
 #### FR-KIT-006 · Leftovers are recorded per dish in the dish's own unit
 
@@ -918,7 +918,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-KIT-005](#fr-kit-005--waste-is-recorded-only-after-the-meal-has-ended)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Record waste)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Record waste)
 
 #### FR-KIT-007 · Plate waste is one total for the whole meal
 
@@ -932,7 +932,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-KIT-005](#fr-kit-005--waste-is-recorded-only-after-the-meal-has-ended)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Record waste)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Record waste)
 
 #### FR-KIT-008 · Waste fields are entered, None left, Not made or Not entered
 
@@ -948,7 +948,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-KIT-006](#fr-kit-006--leftovers-are-recorded-per-dish-in-the-dishs-own-unit)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Record waste: Row states); owner decision in task prompt
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Record waste: Row states); owner decision in task prompt
 
 #### FR-KIT-009 · Drafts save freely; the final save is blocked while fields are empty
 
@@ -963,7 +963,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-KIT-008](#fr-kit-008--waste-fields-are-entered-none-left-not-made-or-not-entered)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Record waste)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Record waste)
 
 **Note.** Maximum quantities per unit are not defined (open decision).
 
@@ -980,7 +980,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-SUP-005](#fr-sup-005--the-admin-sees-waste-reports-read-only)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (What Kitchen Staff does); `design/audit/MASTER_CONTEXT.md` (Run KITCHEN · pack v2); owner decision in task prompt
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (What Kitchen Staff does); `design/audit/MASTER_CONTEXT.md` (Run KITCHEN · pack v2); owner decision in task prompt
 
 #### FR-KIT-011 · A recorded report can be edited for six hours
 
@@ -995,7 +995,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-KIT-010](#fr-kit-010--a-saved-report-is-recorded-with-no-approval-loop), [FR-KIT-012](#fr-kit-012--waste-reports-keep-audit-timestamps-and-edit-history)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Editing (DECISION: 6 hours)); owner decision in task prompt
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Editing (DECISION: 6 hours)); owner decision in task prompt
 
 **Note.** Whether an edit restarts the six-hour window is an open decision (P27).
 
@@ -1026,7 +1026,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-KIT-005](#fr-kit-005--waste-is-recorded-only-after-the-meal-has-ended)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Editing; Meal history)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Editing; Meal history)
 
 **Note.** How long a missed meal's waste can still be recorded is an open decision (P10).
 
@@ -1043,7 +1043,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-KIT-013](#fr-kit-013--a-meal-without-a-report-shows-not-recorded)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Meal history)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Meal history)
 
 #### FR-KIT-015 · The kitchen menu shows dish names only
 
@@ -1057,7 +1057,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-MENU-001](#fr-menu-001--menu-upload-reads-a-photo-and-flags-uncertain-words)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Home by meal state: Before)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Home by meal state: Before)
 
 #### FR-KIT-016 · Pass Desk food shortages reach the kitchen
 
@@ -1071,7 +1071,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-PASS-009](#fr-pass-009--pass-desk-can-report-a-problem-or-food-running-short)
 
-**Source:** `design/reference/pass_desk_2026-10/data/pass_desk_spec.md` (Report a problem); `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Alerts, Me, SOS)
+**Source:** `design/reference/pass_desk_2026-10/data/pass_desk_spec.md` (Report a problem); `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Alerts, Me, SOS)
 
 #### FR-KIT-017 · The kitchen can claim and check an SOS
 
@@ -1085,7 +1085,7 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Dependencies:** [FR-ATT-012](#fr-att-012--door-staff-can-claim-and-check-an-sos-but-not-close-it)
 
-**Source:** `design/reference/kitchen_2026-10/data/kitchen_spec.md` (Alerts, Me, SOS)
+**Source:** `design/reference/final_pack_2026-12/specs/kitchen_spec.md` (Alerts, Me, SOS)
 
 **Note.** K19 and K20 (Kitchen Home with the SOS tab, SOS panel) are in the pack but not yet drawn in Figma.
 
@@ -1287,7 +1287,7 @@ Structured reports, Community, Me too and the separate urgent path. Eligible non
 
 **Dependencies:** [FR-ATT-012](#fr-att-012--door-staff-can-claim-and-check-an-sos-but-not-close-it), [FR-SUP-006](#fr-sup-006--only-the-admin-closes-an-sos-case)
 
-**Source:** `design/reference/admin_redesign_2026-10/data/admin_sample_data.md` (Safety case); `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (SOS)
+**Source:** `design/reference/admin_redesign_2026-10/data/admin_sample_data.md` (Safety case); `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (SOS)
 
 #### FR-FB-005 · Community publication of non-urgent reports
 
@@ -1608,7 +1608,7 @@ Verified arrival activity and clearly labelled estimates; never occupancy (DI-5)
 
 **Dependencies:** [FR-ATT-002](#fr-att-002--scanning-a-valid-qr-records-one-entry)
 
-**Source:** `design/reference/door_scanner_2026-10/data/door_scanner_spec.md` (During the meal); `design/reference/admin_redesign_2026-10/data/admin_sample_data.md` (Reason detail)
+**Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (During the meal); `design/reference/admin_redesign_2026-10/data/admin_sample_data.md` (Reason detail)
 
 **Note.** Bucket size is not decided.
 
@@ -1988,7 +1988,7 @@ The Admin app on Figma page 12: Today, Students, Results, More.
 2. Given an access change, then it is recorded in history with who and when.
 3. Given the Admin role, then it cannot provision, assign roles, change scope, deactivate or initiate a password reset (FR-ID-005).
 
-**Dependencies:** [FR-ADM-016](#fr-adm-016--key-decisions-keep-an-audit-history), [FR-ID-003](#fr-id-003--super-admin-manages-accounts-and-roles), [FR-ID-005](#fr-id-005--food-head--admin-does-not-have-super-admin-privileges)
+**Dependencies:** [FR-ADM-016](#fr-adm-016--key-decisions-keep-an-audit-history), [FR-ID-003](#fr-id-003--super-admin-manages-accounts-and-roles), [FR-ID-005](#fr-id-005--only-an-admin-account-with-the-super-admin-scope-manages-accounts)
 
 **Source:** `design/reference/admin_redesign_2026-10/data/admin_sample_data.md` (People and access); `design/reference/admin_redesign_2026-10/README.md` (A13_people_access); owner decision in the C1 review task prompt (identity boundaries)
 
@@ -2809,7 +2809,7 @@ Principles and evaluation, not implementation.
 3. Given nothing is waiting, then the vendor sees the Nothing waiting state.
 4. Given an issue the Admin did not send, then the vendor cannot see it.
 
-**Dependencies:** [FR-VEN-001](#fr-ven-001--the-vendor-signs-in-to-a-restricted-mealloop-account), [FR-FB-005](#fr-fb-005--community-reports-publish-automatically-after-configured-checks)
+**Dependencies:** [FR-VEN-001](#fr-ven-001--the-vendor-signs-in-to-a-restricted-mealloop-account), [FR-FB-005](#fr-fb-005--community-publication-of-non-urgent-reports)
 
 **Source:** `design/reference/final_pack_2026-12/vendor/README.md` (01, 02, 05)
 
