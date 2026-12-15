@@ -1,6 +1,6 @@
 # PassDesk
 
-Part 4d. Reference pack: `design/reference/pass_desk_2026-10/` (P01 to P17) and the exports in `design/audit/export_pass_desk/`. Verification and the reference table: `docs/verification/pass-desk/REPORT.md`.
+Part 4d. Reference: `design/reference/final_pack_2026-12/`. The reports were removed in December 2026 (git history, 44da52f). The December pack changes the Home to a live code and colour that change every 10 seconds (proposed, awaiting Prasad).
 
 Tabs Home, Alerts, Me. No camera: staff type the last 4 digits, compare the code and colour, then tap "Matches · record entry". A lookup never records.
 

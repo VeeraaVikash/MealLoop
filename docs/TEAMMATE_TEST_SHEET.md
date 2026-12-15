@@ -1,5 +1,7 @@
 # Teammate test sheet
 
+> **15 December 2026.** This sheet walks the earlier `ios/` prototype and its October core story (a Food Head approves, the vendor acknowledges, a Supervisor starts and closes the meal). Those roles were removed on 9 to 11 December and the code here was not redrawn, so the role names below are the prototype's. The evidence reports it cites were removed from the working tree and are in git history at commit `44da52f`. It is kept until after the 21 December review, then to be replaced by a walkthrough of the first backend slice (`PLAN.md`, task T12).
+
 One page for a teammate who wants to try the MealLoop prototype before the review on 11 November 2026. It is an
 interactive iOS prototype on seeded data: no backend, nothing is sent anywhere.
 

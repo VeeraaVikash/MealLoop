@@ -3,6 +3,8 @@
 Where new code goes in `ios/MealLoop`, and which file to open first. The decisions behind it are ADR-005 (FE-1 to
 FE-6); the working rules are `.claude/rules/ios-architecture.md`. This page is a map, not a new decision.
 
+> **15 December 2026.** This map describes the `ios/` code in this repository, which is the October and November prototype. It still has a Supervisor feature folder and a Super Admin role case, both removed by the owner on 9 to 11 December ([ADR-006](../adr/ADR-006-december-2026-decisions.md)). The redesign frontend is built in the separate repository `MealLoop-mess`, which has its own layout (`MealLoop/Student`, `Admin`, `Staff`, `Data`, `Demo`) and its own documents.
+
 ## The layers
 
 ```
@@ -33,12 +35,12 @@ Features/Student/
 ├── Meals/  Pass/  Feedback/  Community/  SOS/  Outing/  You/  Records/
 ```
 
-- Roles with several screens and ViewModels (Student, Admin, Kitchen, Door Scanner, Pass Desk, Supervisor) have one
+- Roles with several screens and ViewModels (Student, Admin, Kitchen, Door Scanner, Pass Desk; the Supervisor folder still exists in this code and goes away when the December redesign lands) have one
   folder per screen. Roles whose screens share one ViewModel (Gate, Guardian, Warden, Vendor, Super Admin, Entry) stay
   flat: a folder per screen would hold one file.
 - Pieces shared by several staff roles (`StaffMePage`, `StaffHomeRow`, the meal summary) are in `Features/Staff/`.
 - File names keep the role prefix (`StudentHomeView.swift`, not `HomeView.swift`). Swift refuses two files with the
-  same name in one module, and Kitchen, Door Scanner, Pass Desk and Supervisor each have a Home.
+  same name in one module, and Kitchen, Door Scanner and Pass Desk each have a Home (and the Supervisor did, until the role was removed).
 - Screen-state classes end in `ViewModel` (`GateViewModel`, not `GateModel`).
 - Models shared by more than one screen or crossing the network stay in `Domain/` (FE-5). A `<Screen>Content.swift`
   file holds presentation values for that screen only.
@@ -54,7 +56,7 @@ Features/Student/
 | `repositories.passes.special`, `.liveCodes`, `.use`, `.requests` | The special-meal pass | Student, Pass Desk, Admin |
 | `repositories.outings.cases`, `.student` | Outings (one source) | Student, Guardian, Warden, Gate |
 | `repositories.student.extras`, `.meals`, `.community`, `.you`, `.records`, `.spending`, `.rewards`, `.ratings`, `.dishFeedback` | Student-only screens | Student |
-| `repositories.admin.people`, `.results`, `.students`, `.more`, `.messes`, `.votesRewards`, `.rewardCatalogue`, `.superAdmin` | Food Head and Super Admin screens | Admin, Super Admin |
+| `repositories.admin.people`, `.results`, `.students`, `.more`, `.messes`, `.votesRewards`, `.rewardCatalogue`, `.superAdmin` | Admin screens, including the Super Admin scope | Admin |
 | `repositories.vendor` | Vendor headcounts | Vendor |
 
 A source that does not supply a group answers `NotConnected` (`Data/Remote/NotConnected.swift`): every call throws
@@ -111,3 +113,37 @@ no singleton.
 `Features` depend on `Domain`, on repository protocols and on `DesignSystem`. `Data/Demo` and `Data/Remote` implement
 those protocols, so they may import a feature's repository protocol file, never its views or ViewModels. `Domain`
 imports no UI and no `Data`. `DesignSystem` and `Core` import no feature.
+
+## Repository layout
+
+```
+CLAUDE.md, CONTRIBUTING.md   Rules for every session and for contributors
+.claude/rules/               The detailed working rules (design, architecture, quality, contracts)
+.github/                     Pull request template and the CI workflow
+design/
+  README.md                  Figma page map and design notes
+  reference/final_pack_2026-12/   The December 2026 design pack as documents: a README per role, decisions, flow maps and specs/
+docs/
+  PRD.md, NFR.md             Requirements, with *_TRACEABILITY.md beside them
+  PLAN.md                    The current plan and what is built where
+  OPEN_DECISIONS.md          Decided and still-open items
+  SCREEN_INVENTORY.md        Screens per role and where each is built
+  adr/  architecture/  backend/  context/  design/
+ios/
+  README.md                  Build and run
+  MealLoop.xcodeproj         Xcode 16 project (folder-synchronised groups, scheme "MealLoop")
+  MealLoop/                  App, Core, DesignSystem, Domain, Data, Features (as in the layers above)
+  MealLoopTests/             Unit tests (XCTest)
+```
+
+Frames and screenshots are not kept in this repository (they stay in Figma, and older ones in git history before December 2026).
+
+## Who owns what
+
+| Folder | Owns | Changes need |
+|---|---|---|
+| `Domain/` | Every model and enum used by more than one screen | Review by one other person; update the OpenAPI file if the model crosses the network |
+| `Data/Repositories/` and `*Repository.swift` in `Features/` | Repository protocols and the `Repositories` container | The same, plus the demo implementation and the `NotConnected` or `RemoteAPI` connection |
+| `Data/Demo/` | Seeded sample data and simulated behaviour | Each value cites its source document |
+| `DesignSystem/` | Tokens and shared components | Values must exist in the design |
+| `Features/<Role>/` | That role's screens, view models, copy and feature-only repository protocols | The person assigned in `docs/SCREEN_INVENTORY.md` |
