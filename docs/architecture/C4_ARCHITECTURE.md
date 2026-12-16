@@ -112,7 +112,10 @@ flowchart LR
   ml -.->|"optional advice"| ai
   war -.->|"existing process stays available"| man
   pol -.->|"approvals"| ml
+  ven -. "sees issues only, never the headcount" .-> ml
 ```
+
+**Undecided pieces for the wider diagram (task T01).** These are not in C1 because each is inside MealLoop or a client, not an outside system. They are drawn on the C2 diagram next and marked undecided there: the Guardian App Clip, the scanner's offline storage, and private attachments.
 
 **Legend.** Solid line: a confirmed relationship, where users use MealLoop. Dashed line: an unverified integration or an undecided or institutional dependency; it must not be read as an existing or available integration. "Confirmed direction" in the table below means the owner approved the boundary, not that the integration exists.
 
@@ -121,11 +124,11 @@ flowchart LR
 | Student | Meal answers, entry QR, reports, credits, outing requests | SRM SSO | Confirmed direction; SSO feasibility unverified |
 | Admin with Super Admin scope | Account provisioning, role assignment, scope changes, deactivation, password-reset initiation; cannot read passwords | SRM SSO (feasibility unverified) | Confirmed direction (scope inside Admin since 9 Dec 2026); SSO feasibility unverified; detailed permission matrix open |
 | Admin | Headcount approval and sending it to Kitchen Staff, shortages, SOS closing, problem reports, Community, menus, rewards, reports | MealLoop-managed account (email and password) | Confirmed direction |
-| Kitchen Staff | Receives the approved headcount; starts and closes meals; counts, shortages, waste reports | MealLoop-managed account | Confirmed direction |
+| Kitchen Staff | Receives the approved headcount; starts the meal early and closes it; counts, waste reports | MealLoop-managed account | Confirmed direction |
 | Door Scanner Staff | Entry scanning | MealLoop-managed account | Confirmed direction |
 | Pass Desk Staff | Special-pass checks | MealLoop-managed account | Confirmed direction |
-| Vendor (restricted account) | Views the approved headcount and authorized updates for its assigned mess; acknowledges receipt | MealLoop-managed account | Confirmed direction; acknowledgment rules, deadline, escalation and fallback open |
-| Guardian | Accepts or rejects an outing request; video evidence | To be decided | Open; guardian authentication unresolved |
+| Vendor (restricted account) | Sees the issues the Admin sends for its assigned mess and replies Will fix or Can't fix; never sees the headcount | MealLoop-managed account | Confirmed direction (changed 9 Dec 2026); reply deadline, escalation and fallback open |
+| Guardian | Accepts or rejects an outing request; video evidence | To be decided | Open; guardian authentication unresolved; a screen of the one iOS app (ADR-003 A1), App Clip undecided |
 | Warden | Final outing decision, scoped to own block | MealLoop-managed account | Confirmed direction |
 | Gate Security | Records gate exit and return | MealLoop-managed account | Confirmed direction |
 | SRM SSO and identity infrastructure | Intended sign-in for Students and Super Admins | Not applicable | Unverified |
