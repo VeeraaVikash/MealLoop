@@ -169,40 +169,43 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  subgraph Clients["MealLoop client applications"]
-    ios["iOS app\nSwiftUI\nStudent and staff role surfaces"]
-    guardian["Guardian mobile web\nBrowser capture, approvals, uploads"]
+  subgraph Clients["MealLoop client"]
+    ios["One iOS app\nSwiftUI, nine roles\nGuardian is a screen of this app"]
+    clip["Guardian App Clip\nUNDECIDED: real registration or local demo"]
+    scan["Scanner offline storage\nUNDECIDED: today nothing is recorded offline"]
   end
   subgraph Server["MealLoop server boundary — proposed"]
     api["Backend application\nSpring Boot modular monolith\nHTTPS API, business rules, authorization, audit, outbox"]
     db[("PostgreSQL\nAuthoritative business state\nOutbox + audit")]
-    evidence[("Private evidence object storage\nVideo / approved attachments\nProvider and location TBD")]
+    evidence[("Private attachment storage\nGuardian video kept 30 days, other sensitive files\nProvider and location TBD")]
     worker["Outbox dispatcher\nLogical background worker\nMay run in same backend deployable"]
   end
   idp["SRM identity service\nPotential external dependency"]
   push["External push / messaging\nProvider TBD"]
   ai["Optional intelligence computation\nNot on critical write paths"]
   ios -->|"Authenticated HTTPS; updates mechanism TBD"| api
-  guardian -->|"Authenticated / authorized HTTPS"| api
+  clip -. "if adopted" .-> api
+  scan -. "if adopted; never shown as recorded" .-> ios
   api <-->|"Transactional writes/reads"| db
-  api <-->|"Authorized upload initiation / evidence access"| evidence
+  api <-->|"Authorized upload initiation / attachment access"| evidence
   api -. "Identity validation if integrated" .-> idp
   worker -->|"Read pending events / record outcomes"| db
   worker -->|"Delivery attempts"| push
   api -. "Nonblocking advisory input/output only" .-> ai
 ```
 
-**Superseded element (1 November 2026).** The diagram above shows Guardian as a separate mobile-web client. The owner has since approved one native iOS application for all roles, including Guardian (ADR-003, A1). The diagram is not redrawn here because C2 is under review; the conflict is recorded as C-34 and the guardian channel question as P78.
+**Redrawn 16 December 2026.** The diagram now shows one native iOS application for all nine roles, with Guardian as a screen of it (ADR-003, A1), instead of a separate Guardian mobile-web client. This resolves the drawing side of C-34; the guardian authentication question (P78) stays open. Three pieces are placed and marked undecided, as task T01 of [`../PLAN.md`](../PLAN.md) asks: the Guardian App Clip (Prasad's remark 1), the scanner's offline storage (see the offline scan policy in [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md); until it is decided, an offline scan is never recorded) and private attachment storage (guardian video is checked on the phone and the uploaded video is kept 30 days, December pack G6). The diagram is still not owner-reviewed. The **first backend slice** (Student answer saved by the server, Admin count read from it) uses only the iOS app, the backend and PostgreSQL; nothing else on the diagram is built or needed for it.
 
 ### Container responsibilities and boundaries
 
 | Container | Responsibility | Important restrictions | Decision status |
 |---|---|---|---|
-| **SwiftUI iOS application** | Role-specific interfaces, accessibility, request and state presentation, demo/API switch | Never commit attendance locally; no protected decision based on device clock; no demo data in release | Client foundation exists; backend integration unimplemented |
-| **Guardian mobile web** | Request review, Accept/Reject, chosen-language video capture, interrupted-upload recovery | Verification evidence is not proof of identity; cannot bypass warden; must not publicize media | Proposed application boundary; privacy and browser matrix pending |
+| **SwiftUI iOS application** | Role-specific interfaces for all nine roles (Guardian included), accessibility, request and state presentation, demo/API switch | Never commit attendance locally; no protected decision based on device clock; no demo data in release | Client foundation exists; backend integration unimplemented |
+| **Guardian App Clip** | A light entry for a guardian who has not installed the app: Accept or Reject, then the video check | Not decided; real registration or a local demo only. Verification evidence is not proof of identity; cannot bypass the warden | Undecided (Prasad's remark 1) |
+| **Scanner offline storage** | Would hold scans made without a connection | Today nothing is recorded offline and an offline scan is never shown as recorded. Durable pending scans with later reconciliation is option B in the offline scan policy | Undecided (owner) |
 | **Backend application** | Identity and scoped authorization, state machines, transactional commands, reporting/query APIs, audit, event recording | No shared four-digit staff password as sole production identity; no synchronous AI dependency in core transactions | Proposed Spring Boot monolith |
 | **PostgreSQL** | Canonical records, uniqueness and integrity constraints, audit metadata, outbox | Incomplete data never coerced to zero; approved/forecast/sent/actual/final quantities do not alias | Proposed |
-| **Private object storage** | Guardian video and approved attachments | Backend-authorized access only, encryption, retention/deletion policies; location and provider need approval | Proposed; not selected |
+| **Private attachment storage** | Guardian video (kept 30 days) and approved attachments | Backend-authorized access only, encryption, retention/deletion policies; location and provider need approval | Proposed; not selected |
 | **Outbox dispatcher** | Delivery attempts, retry/backoff, failure tracking, routing/escalation | At-least-once attempts; consumer deduplication; a failed push never deletes the originating event | Logical component; deployment location TBD |
 | **Optional intelligence** | Forecast comparisons, optional advisory classification and analysis | Core transactions do not depend on it; no autonomous approval or eligibility determinations | Optional / may remain absent |
 
@@ -248,7 +251,7 @@ These are questions only. Nothing here is a design, and none is approved.
 - Where is the headcount publication and acknowledgment record owned, and how are updates and re-acknowledgments represented?
 - How is the email and notification provider integrated (account invitations, password resets, push), and how are delivery failures recorded?
 - How is account administration audited (provisioning, role and scope changes, deactivation, reset initiation)?
-- How does the guardian page authenticate a guardian, given that phone control and live video are not proof of identity?
+- How does the guardian screen (and the App Clip, if adopted) authenticate a guardian, given that phone control and live video are not proof of identity?
 
 ## C3 — Next design pass (NOT yet accepted)
 
