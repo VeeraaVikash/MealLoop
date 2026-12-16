@@ -1,6 +1,8 @@
-# MealLoop — C4 Architecture (Review Draft)
+# MealLoop — C4 Architecture
 
-**Version:** 0.4 · **Date:** 2026-12-15 · **Overall status:** the architecture is STILL UNDER REVIEW and is not implemented. Only C1 is owner approved.
+**Version:** 0.5 · **Date:** 2026-12-16 · **Overall status:** the owner decided the open C2, C3 and C4 choices on 16 December 2026 ([ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md), [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)). C1 is owner approved. The C2, C3 and C4 drawings await the owner's review. Nothing is implemented, and none of this is SRM approval.
+
+**Eraser copies (team "Veeraa's Team"):** [C1 December](https://app.eraser.io/workspace/dtLAj6uiBc7Gl2OndSW2?diagram=pN7RWNJM0bnJoKSJJqTa&layout=canvas) · [C2 containers](https://app.eraser.io/workspace/A7dLyPUjOuDdG6aRu2xz?diagram=u6EJ0pgPcO_Q9dvJHvTe&layout=canvas) · [C3 components](https://app.eraser.io/workspace/A7dLyPUjOuDdG6aRu2xz?diagram=t5mMwCz_uvfyrT6xHor4&layout=canvas) · [C4 offline entry](https://app.eraser.io/workspace/A7dLyPUjOuDdG6aRu2xz?diagram=wqHW2CtKRRF50YlIgbs8&layout=canvas) · [C4 meal lifecycle](https://app.eraser.io/workspace/A7dLyPUjOuDdG6aRu2xz?diagram=vkfrnV74MWiR94nCBo0I&layout=canvas) · [C4 outing pass](https://app.eraser.io/workspace/A7dLyPUjOuDdG6aRu2xz?diagram=ba3GMLws-Snh6Wr0TPjU&layout=canvas). The C1 October diagram in the C1 Eraser file is the earlier approved version.
 
 **Review sequence:** PRD → NFR → C1 → C2 → C3 → selective C4 → ADRs → data model and API contracts  
 **First pilot:** Meenakshi Girls' Mess, SRMIST Kattankulathur
