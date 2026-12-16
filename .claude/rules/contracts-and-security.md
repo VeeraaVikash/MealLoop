@@ -21,7 +21,7 @@ Scope: domain models, repository protocols, the data layer, the app composition 
 - **Missing data is never zero.** Use `CountReading`, `Forecast`, `LeftoverMeasurement`, `PlateWasteMeasurement`. Never default a measurement to 0 or to an empty value that reads as zero.
 - **Headcount values stay separate:** live forecast, cutoff forecast, approved headcount, sent-to-vendor headcount, actual entries and final entries (PRD FR-HC-002). No field is filled from another.
 - An entry QR proves entry, not that food was served or eaten.
-- **An offline scan is never recorded or shown as recorded.** A failed, timed-out or unverified write is an error state, never a success (NFR-REL-001, NFR-REL-005).
+- **An offline scan is never shown as recorded until the server confirms it.** It may be kept on the device as Pending, labelled "not yet confirmed", and deleted from the device only after the server's confirmation (owner decision, 16 December 2026: `docs/OPEN_DECISIONS.md` section 5). A failed, timed-out or unverified write is an error state, never a success (NFR-REL-001; NFR-REL-005 is still to be updated).
 - **A screen never claims backend success the real backend did not confirm.** A result from the local prototype data source is labelled as simulated in the code and in documentation. Do not present local writes as server-confirmed (ADR-005).
 - Duplicate prevention (one entry per student per meal) belongs to the data layer, not to a view or a ViewModel.
 - Demo data is isolated and labelled. `ios/MealLoop/Data/Demo/` code is compiled only with `DEMO_DATA`, and `ios/MealLoop/App/AppEnvironment.swift` stops any non-Debug build that sets it. Never move demo data into `Domain`, a view or a Release path. No hardcoded demo values inside views.

@@ -112,7 +112,10 @@ flowchart LR
   ml -.->|"optional advice"| ai
   war -.->|"existing process stays available"| man
   pol -.->|"approvals"| ml
+  ven -. "sees issues only, never the headcount" .-> ml
 ```
+
+**Undecided pieces for the wider diagram (task T01).** These are not in C1 because each is inside MealLoop or a client, not an outside system. They are drawn on the C2 diagram next and marked undecided there: the Guardian App Clip (real registration planned), the scanner's offline storage (pending entries, decided 16 December 2026), and private attachments.
 
 **Legend.** Solid line: a confirmed relationship, where users use MealLoop. Dashed line: an unverified integration or an undecided or institutional dependency; it must not be read as an existing or available integration. "Confirmed direction" in the table below means the owner approved the boundary, not that the integration exists.
 
@@ -121,11 +124,11 @@ flowchart LR
 | Student | Meal answers, entry QR, reports, credits, outing requests | SRM SSO | Confirmed direction; SSO feasibility unverified |
 | Admin with Super Admin scope | Account provisioning, role assignment, scope changes, deactivation, password-reset initiation; cannot read passwords | SRM SSO (feasibility unverified) | Confirmed direction (scope inside Admin since 9 Dec 2026); SSO feasibility unverified; detailed permission matrix open |
 | Admin | Headcount approval and sending it to Kitchen Staff, shortages, SOS closing, problem reports, Community, menus, rewards, reports | MealLoop-managed account (email and password) | Confirmed direction |
-| Kitchen Staff | Receives the approved headcount; starts and closes meals; counts, shortages, waste reports | MealLoop-managed account | Confirmed direction |
+| Kitchen Staff | Receives the approved headcount; starts the meal early and closes it; counts, waste reports | MealLoop-managed account | Confirmed direction |
 | Door Scanner Staff | Entry scanning | MealLoop-managed account | Confirmed direction |
 | Pass Desk Staff | Special-pass checks | MealLoop-managed account | Confirmed direction |
-| Vendor (restricted account) | Views the approved headcount and authorized updates for its assigned mess; acknowledges receipt | MealLoop-managed account | Confirmed direction; acknowledgment rules, deadline, escalation and fallback open |
-| Guardian | Accepts or rejects an outing request; video evidence | To be decided | Open; guardian authentication unresolved |
+| Vendor (restricted account) | Sees the issues the Admin sends for its assigned mess and replies Will fix or Can't fix; never sees the headcount | MealLoop-managed account | Confirmed direction (changed 9 Dec 2026); reply deadline, escalation and fallback open |
+| Guardian | Accepts or rejects an outing request; video evidence | To be decided | Open; guardian authentication unresolved; a screen of the one iOS app (ADR-003 A1), App Clip undecided |
 | Warden | Final outing decision, scoped to own block | MealLoop-managed account | Confirmed direction |
 | Gate Security | Records gate exit and return | MealLoop-managed account | Confirmed direction |
 | SRM SSO and identity infrastructure | Intended sign-in for Students and Super Admins | Not applicable | Unverified |
@@ -142,7 +145,7 @@ flowchart LR
 1. Student intention is not attendance; a QR entry confirms entry, not food served or consumed (PRD DI-1, DI-3, DI-7).
 2. Live forecast, Cutoff forecast, Approved headcount, Sent (published-to-vendor) headcount, Actual entries and Final entries are separate facts (FR-HC-002).
 3. AI cannot independently grant safety permissions or block core dining (NFR-REL-008).
-4. No offline scan or pass check is represented as a digitally recorded success during the pilot (NFR-REL-001, NFR-REL-005); authorized manual continuity is **separate**, with audited reconciliation.
+4. No offline scan or pass check is represented as a digitally recorded success during the pilot (NFR-REL-001, NFR-REL-005); authorized manual continuity is **separate**, with audited reconciliation. *Decided 16 December 2026, not yet written into this rule's wording:* offline entries are kept on the device as Pending, never shown as recorded, and sent to the server later (OPEN_DECISIONS section 5).
 5. Outing activation, guardian video collection, retention and real reward redemption remain subject to SRM approval (NFR-DEP-004).
 6. Initial digital outing **pilot eligibility** covers the SRM-authorized cohort without participation/reliability enforcement; post-pilot eligibility requires both based on validated evidence (FR-OUT-024, FR-OUT-028).
 7. Identity has two arrangements: SRM SSO for Students and Super Admins (feasibility unverified) and individual MealLoop-managed accounts for all other internal users, including the vendor (FR-ID-001, FR-ID-002). Production actions are individually attributable (FR-ATT-015). The shared four-digit role password is a prototype interaction only (FR-ATT-013).
@@ -169,40 +172,43 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  subgraph Clients["MealLoop client applications"]
-    ios["iOS app\nSwiftUI\nStudent and staff role surfaces"]
-    guardian["Guardian mobile web\nBrowser capture, approvals, uploads"]
+  subgraph Clients["MealLoop client"]
+    ios["One iOS app\nSwiftUI, nine roles\nGuardian is a screen of this app"]
+    clip["Guardian App Clip\nPLANNED: real registration (owner, 16 Dec); setup open"]
+    scan["Scanner offline storage\nPending entries on the device, never shown as recorded\nDecided 16 Dec 2026"]
   end
   subgraph Server["MealLoop server boundary — proposed"]
     api["Backend application\nSpring Boot modular monolith\nHTTPS API, business rules, authorization, audit, outbox"]
     db[("PostgreSQL\nAuthoritative business state\nOutbox + audit")]
-    evidence[("Private evidence object storage\nVideo / approved attachments\nProvider and location TBD")]
+    evidence[("Private attachment storage\nGuardian video kept 30 days, other sensitive files\nProvider and location TBD")]
     worker["Outbox dispatcher\nLogical background worker\nMay run in same backend deployable"]
   end
   idp["SRM identity service\nPotential external dependency"]
   push["External push / messaging\nProvider TBD"]
   ai["Optional intelligence computation\nNot on critical write paths"]
   ios -->|"Authenticated HTTPS; updates mechanism TBD"| api
-  guardian -->|"Authenticated / authorized HTTPS"| api
+  clip -. "planned" .-> api
+  scan -. "sent when online; deleted after server confirms" .-> ios
   api <-->|"Transactional writes/reads"| db
-  api <-->|"Authorized upload initiation / evidence access"| evidence
+  api <-->|"Authorized upload initiation / attachment access"| evidence
   api -. "Identity validation if integrated" .-> idp
   worker -->|"Read pending events / record outcomes"| db
   worker -->|"Delivery attempts"| push
   api -. "Nonblocking advisory input/output only" .-> ai
 ```
 
-**Superseded element (1 November 2026).** The diagram above shows Guardian as a separate mobile-web client. The owner has since approved one native iOS application for all roles, including Guardian (ADR-003, A1). The diagram is not redrawn here because C2 is under review; the conflict is recorded as C-34 and the guardian channel question as P78.
+**Redrawn 16 December 2026.** The diagram now shows one native iOS application for all nine roles, with Guardian as a screen of it (ADR-003, A1), instead of a separate Guardian mobile-web client. This resolves the drawing side of C-34; the guardian authentication question (P78) stays open. Three pieces are placed, as task T01 of [`../PLAN.md`](../PLAN.md) asks: the Guardian App Clip (Prasad's remark 1; real registration planned by the owner on 16 December, setup open), the scanner's offline storage (decided on 16 December: Pending entries on the device, never shown as recorded; the rule text in other files is still to be updated, see [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md) section 5) and private attachment storage (guardian video is checked on the phone and the uploaded video is kept 30 days, December pack G6). The diagram is still not owner-reviewed. The **first backend slice** (Student answer saved by the server, Admin count read from it) uses only the iOS app, the backend and PostgreSQL; nothing else on the diagram is built or needed for it.
 
 ### Container responsibilities and boundaries
 
 | Container | Responsibility | Important restrictions | Decision status |
 |---|---|---|---|
-| **SwiftUI iOS application** | Role-specific interfaces, accessibility, request and state presentation, demo/API switch | Never commit attendance locally; no protected decision based on device clock; no demo data in release | Client foundation exists; backend integration unimplemented |
-| **Guardian mobile web** | Request review, Accept/Reject, chosen-language video capture, interrupted-upload recovery | Verification evidence is not proof of identity; cannot bypass warden; must not publicize media | Proposed application boundary; privacy and browser matrix pending |
+| **SwiftUI iOS application** | Role-specific interfaces for all nine roles (Guardian included), accessibility, request and state presentation, demo/API switch | Never commit attendance locally; no protected decision based on device clock; no demo data in release | Client foundation exists; backend integration unimplemented |
+| **Guardian App Clip** | A light entry for a guardian who has not installed the app: Accept or Reject, then the video check | Real registration planned (owner, 16 Dec 2026). Needs Apple setup, a domain and review. Verification evidence is not proof of identity; cannot bypass the warden | Planned, setup open (Prasad's remark 1) |
+| **Scanner offline storage** | Would hold scans made without a connection | Offline dynamic-QR scans and last-4 fallback entries are kept on the device as Pending, never shown as recorded. The app sends them automatically when online (and a Send now button), the server confirms each, then the device deletes it (option B, decided 16 Dec 2026). The phone holds the shared meal secrets for 2 days in the Keychain | Decided; the rule text in `CLAUDE.md`, PRD and NFR is still to be updated |
 | **Backend application** | Identity and scoped authorization, state machines, transactional commands, reporting/query APIs, audit, event recording | No shared four-digit staff password as sole production identity; no synchronous AI dependency in core transactions | Proposed Spring Boot monolith |
 | **PostgreSQL** | Canonical records, uniqueness and integrity constraints, audit metadata, outbox | Incomplete data never coerced to zero; approved/forecast/sent/actual/final quantities do not alias | Proposed |
-| **Private object storage** | Guardian video and approved attachments | Backend-authorized access only, encryption, retention/deletion policies; location and provider need approval | Proposed; not selected |
+| **Private attachment storage** | Guardian video (kept 30 days) and approved attachments | Backend-authorized access only, encryption, retention/deletion policies; location and provider need approval | Proposed; not selected |
 | **Outbox dispatcher** | Delivery attempts, retry/backoff, failure tracking, routing/escalation | At-least-once attempts; consumer deduplication; a failed push never deletes the originating event | Logical component; deployment location TBD |
 | **Optional intelligence** | Forecast comparisons, optional advisory classification and analysis | Core transactions do not depend on it; no autonomous approval or eligibility determinations | Optional / may remain absent |
 
@@ -248,40 +254,146 @@ These are questions only. Nothing here is a design, and none is approved.
 - Where is the headcount publication and acknowledgment record owned, and how are updates and re-acknowledgments represented?
 - How is the email and notification provider integrated (account invitations, password resets, push), and how are delivery failures recorded?
 - How is account administration audited (provisioning, role and scope changes, deactivation, reset initiation)?
-- How does the guardian page authenticate a guardian, given that phone control and live video are not proof of identity?
+- How does the guardian screen (and the App Clip, if adopted) authenticate a guardian, given that phone control and live video are not proof of identity?
 
-## C3 — Next design pass (NOT yet accepted)
+## C3 — Component view (DRAFT, not yet reviewed)
 
-Proposed **internal** backend component/module candidates; these are NOT C2 deployment containers:
+> **UNREVIEWED DRAFT.** Nothing in C3 is approved. These are **internal** modules of the one Spring Boot deployable, not C2 containers. The module list follows [`../backend/BACKEND_PROPOSAL.md`](../backend/BACKEND_PROPOSAL.md).
 
-1. **Identity & Access:** principal/session, role assignment, mess/block policy, resource authorization, delegation.
-2. **Dining Core:** meals, intentions and cutoff, forecast versions, headcount approval/handoff, attendance entries and special passes.
-3. **Mess Operations:** start/close commands, shortages, SOS, waste reports, audit collaboration.
-4. **Feedback / Community / Rewards:** report classification and deterministic publication, moderation, credits, coverage-aware eligibility inputs.
-5. **Outings:** guardian acceptance and evidence references, warden decision, eligibility modes, signed pass and gate transitions.
-6. **Notifications:** transactional outbox, delivery status and escalation.
-7. **Optional intelligence boundary:** advisory only, independently replaceable.
+### Meal start and close: one owner (proposed, 16 December 2026)
 
-Before drawing C3 diagrams, verify **which module owns meal start/close**, since the existing backend proposal lists both Dining Core and Mess Operations responsibilities around meal lifecycle. One state machine must have one clear owner. Also establish no cross-module direct-table writes, and document read/query ownership and transactional boundaries.
+The owner said that **Kitchen Staff** start and close the meal (Supervisor removed, ADR-006). Taking that role decision to the backend, the proposal is:
 
-### C3 design work to complete
+- **`mess-ops` owns the meal lifecycle state machine** (scheduled, started, closed, reopened) in its own table: the state, who or what changed it (Kitchen Staff, or the timer), and when. The timer starts the meal at its set time and closes it 1 h 30 after the meal ends (SV1). Both the Kitchen Staff commands and the timer go through the same state machine.
+- **`dining-core` owns the meal itself** (messes, meals, menus, intentions, headcounts, entries) and **reads** the state through the `mess-ops` interface. It never writes it.
+- This replaces the earlier wording where `dining-core` published `MealStarted` and `MealClosed` while `mess-ops` owned the transitions. After this change only `mess-ops` publishes them.
 
-- Component diagrams for the critical **Dining/Entry** and **Outings/Evidence** slices (expand SOS and Community as needed).
-- Command/query ownership, cross-module contracts and outbox event definitions.
-- Duplicate handling and race conditions (scan vs close, two scanners, gate replay).
-- Manual entry/reconciliation provenance and coverage calculations.
-- Scoped access at both endpoint and object/file layers.
+This is a proposal for the owner to confirm. It answers task T20; it is not recorded as decided.
+
+### Component diagram
+
+```mermaid
+flowchart TB
+  ios["iOS app\nnine roles"]
+  subgraph backend["Spring Boot modular monolith — proposed"]
+    idm["Identity and Access\nprincipals, roles, scopes, mess and block policy"]
+    dining["dining-core\nmeals, menus, intentions, headcounts,\nentries, special passes"]
+    ops["mess-ops\nMEAL LIFECYCLE STATE MACHINE (start, close, reopen, timer),\nshortages, waste, SOS, staff passwords"]
+    com["Feedback, Community, Rewards\nreports, polls, news, comments, credits"]
+    out["outings\nrequest state machine, guardian evidence refs,\nwarden decision, gate exit and return"]
+    notif["notifications\noutbox, delivery attempts, push tokens"]
+    intel["intelligence (later, optional)\nadvisory only"]
+  end
+  db[("PostgreSQL\none schema area per module")]
+  files[("Private attachment storage")]
+  ios -->|"HTTPS"| idm
+  ios --> dining
+  ios --> ops
+  ios --> com
+  ios --> out
+  dining -->|"reads meal state (interface)"| ops
+  ops -->|"MealStarted, MealClosed, ShortageReported, SOSRaised"| notif
+  dining -->|"EntryRecorded, HeadcountSent"| notif
+  out -->|"GateExit, GateReturn"| notif
+  dining -->|"reads confirmed exits only (interface)"| out
+  out --> files
+  dining --> db
+  ops --> db
+  com --> db
+  out --> db
+  idm --> db
+  notif --> db
+  intel -. "reads exported verified data" .-> db
+```
+
+Rules the diagram stands for: no module writes another module's tables or imports its internals; a module reads another only through its public interface or events; events go through the outbox in the same transaction as the change.
+
+### Components and what each owns
+
+| Component | Owns | Reads from | Status |
+|---|---|---|---|
+| Identity and Access | principals, sessions, role and scope assignment, mess and block policy | none | Proposed |
+| `dining-core` | meals, menus, intentions and cutoff, forecast and headcount versions, entries, special passes | `mess-ops` (meal state), `outings` (confirmed exits) | Proposed |
+| `mess-ops` | **meal lifecycle state machine**, shortages, waste reports, SOS cases, staff role passwords | `dining-core` (meal and menu, through its interface) | Proposed; owner of start and close pending confirmation |
+| Feedback, Community, Rewards | reports, publication, moderation, News, Polls, comments, credits | `dining-core` (meal context) | Proposed; module name and placement open |
+| `outings` | outing requests and state machine, guardian evidence references, warden decisions, gate events | Identity (guardian and warden scope) | Proposed |
+| `notifications` | outbox, delivery attempts, push tokens | outbox only | Proposed |
+| `intelligence` | nothing in the core database | exported verified data | Later, optional |
+
+### Design work still to complete
+
+- Component diagrams for the **Dining/Entry** and **Outings/Evidence** slices in more detail (SOS and Community as needed).
+- Command and query ownership, cross-module contracts and outbox event definitions.
+- Duplicate handling and races: a scan arriving as the meal closes, two scanners, gate replay. The scan-versus-close rule, including late syncs of offline Pending entries, is still open.
+- Manual entry and reconciliation provenance, and coverage calculations.
+- Scoped access at both the endpoint and the object or file layer.
 - Contention and response targets against NFR-REL-004 and NFR-PER-001/002.
+- Where Feedback, Community and Rewards live (own module or inside `mess-ops`). Not decided.
 
-## C4 — Code level (selective, later)
+## C4 — Code level (DRAFT, selective)
 
-Only diagram selected implementation areas when code-level complexity warrants it. Initial candidates:
-- `RecordMealEntry` command handler + repository + idempotency/uniqueness tests.
-- Meal state machine and server-time cutoff policy.
-- Outing approval state machine and gate pass verifier.
-- Authorization policy interfaces and evidence access controller.
+> **UNREVIEWED DRAFT.** C4 is drawn only for the four areas below, where the rules are strict enough that the shape matters. No class names are fixed and no code exists. It uses only rules already in the PRD, the NFR and the December pack; anything not decided is marked OPEN.
 
-Do **not** create exhaustive class diagrams from Figma screens or lock class names before component contracts and ADRs are reviewed.
+### 1. Record a meal entry (`dining-core`)
+
+An entry QR proves entry, not that food was served.
+
+```mermaid
+flowchart LR
+  req["POST entry\nstaff, meal, student code, idempotency key"] --> auth["Check staff identity, permission and assigned mess"]
+  auth --> state["Read meal state from mess-ops (interface)"]
+  state --> proof["Check QR or identity proof"]
+  proof --> tx{"One database transaction"}
+  tx -->|"new"| save["Save entry and audit event\nunique key (meal, student)"]
+  tx -->|"already entered"| dup["Return the existing entry, not a second count"]
+  save --> out["Write EntryRecorded to the outbox"]
+  out --> ok["Respond Recorded"]
+```
+
+- Only a committed response can show **Recorded**. A timeout needs an idempotent status check before any retry and is never assumed to have failed or succeeded.
+- Two scanners and a replay cannot count twice: the unique key decides, not the client.
+- **Offline (decided 16 Dec 2026):** a scan or last-4 entry made with no connection is saved on the device as Pending and never shown as recorded. The app sends it when online; the same unique key and idempotency key apply, and the device deletes its copy only after the server confirms. **To settle by testing:** which time counts, the clock margin, no-match or several-match last-4 entries (Admin review list), and the secret on a staff phone (accepted pilot risk, signing keys later). See [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md) section 5.
+- **OPEN:** whether a scan that arrives after the meal has closed is refused or accepted as a late entry.
+
+### 2. Meal lifecycle state machine (`mess-ops`, proposed)
+
+```mermaid
+stateDiagram-v2
+  [*] --> Scheduled
+  Scheduled --> Started: Kitchen Staff start now, or the timer at the set time
+  Started --> Closed: Kitchen Staff close, or the timer 1 h 30 after the meal ends
+  Closed --> Started: Kitchen Staff reopen
+```
+
+- Every change records who or what made it (a Kitchen Staff member or the timer) and when. The clock that decides the timer is the server's, never the device's.
+- The reopen path follows the Kitchen Home frames of the December pack; its limits (how long, who is told) are not written down in the pack and stay OPEN.
+
+### 3. Outing approval and gate pass
+
+Fixed order from the product rules: student request, guardian decision, warden decision, signed pass, gate exit, gate return. No timeout approves anything.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Requested
+  Requested --> GuardianAccepted: guardian Accept
+  Requested --> Rejected: guardian Reject
+  GuardianAccepted --> WardenApproved: warden decision
+  GuardianAccepted --> Rejected: warden decision
+  WardenApproved --> PassSigned: signed pass issued
+  PassSigned --> Exited: gate exit
+  Exited --> Returned: gate return
+```
+
+- The guardian video check starts only after Accept; the warden is always the second approver.
+- **OPEN:** the pass token and its signing design (deferred), what happens when a pass expires unused, and the outcomes for a late return.
+
+### 4. Authorization and evidence access
+
+- One policy interface decides every command: who is acting, in which role and scope (mess, block), on which resource. Modules call it; none re-implement it.
+- Evidence (guardian video and other sensitive files) is reached only through a backend-authorized request, never a direct storage link.
+- **OPEN:** retention, deletion and the storage provider and region.
+
+Do not draw exhaustive class diagrams from Figma screens or lock class names before the component contracts and ADRs are reviewed.
 
 ## ADR and contract gates
 

@@ -1,6 +1,6 @@
 # Open decisions
 
-Last updated 15 December 2026. One list for everything that is decided, waiting or still open. **A suggested default is not a decision**: work may continue on the default, and the owner can change it. IDs from the December design pack (T, C, M, R, O, PD, G, W, S, SV, P, A) are the pack's own and are explained in `design/reference/final_pack_2026-12/OPEN_DECISIONS.md`. Older product items carry the prefix OP- (they were P1 to P18 before December, renamed so they do not clash with the pack's P1).
+Last updated 16 December 2026. One list for everything that is decided, waiting or still open. **A suggested default is not a decision**: work may continue on the default, and the owner can change it. IDs from the December design pack (T, C, M, R, O, PD, G, W, S, SV, P, A) are the pack's own and are explained in `design/reference/final_pack_2026-12/OPEN_DECISIONS.md`. Older product items carry the prefix OP- (they were P1 to P18 before December, renamed so they do not clash with the pack's P1).
 
 Older items raised while building the October and November prototype (entry and accounts, the core story, the owner decisions of 7 November, the review-build questions and the Admin pack questions AP-1 to AP-9) are not repeated: the full earlier list is in git history at commit `44da52f` (`docs/OPEN_DECISIONS.md`). The ones that still matter are carried below.
 
@@ -56,13 +56,41 @@ Recorded with sources in [`adr/ADR-006-december-2026-decisions.md`](adr/ADR-006-
 | Menu and rewards | M1 to M6 (toast, one-week replace, weekday or day-order, remove or rename, non-veg shape, Tell students off) and R1 to R5 (penalties, who edits rules, rule for wrong regulars, applies from the next meal, ruler ranges) |
 | More | O1 (demo states only behind a debug flag) |
 
-## 5. Offline scan policy (new, open)
+## 5. Offline scan policy (DECIDED 16 December 2026)
 
 | Question | Today | Options |
 |---|---|---|
 | What does the Door Scanner or Pass Desk do with no connection? | **Never record.** The repository rule (`CLAUDE.md`), PRD FR-ATT-007 and NFR-REL-005 say an offline or unverified scan is never recorded and never shown as recorded: the screen says "No connection. This entry is NOT recorded." and nothing is queued. The pilot rule is marked "owner to confirm" | **A.** Keep never-record (the redesign frontend in `MealLoop-mess` does this). **B.** Durable pending scans kept on the phone and reconciled later against a backend idempotency ledger, with database uniqueness (the 14 to 17 December plan, task T01, asks to place "the scanner's offline storage" on the architecture diagram, and `MealLoop-mess` lists this as a release gate) |
 
-Status: **OPEN**. Nothing changes until the owner decides; the `CLAUDE.md` rule stays as written. If B is chosen it needs the backend ledger first, the rule rewritten, and a decision on how a pending scan is shown (never as recorded).
+**Decided by the owner, 16 December 2026 (option B, narrowed). Option A, never record offline, is replaced:**
+
+- The dynamic entry QR is the main path. The scanner checks it on the device against the secret and the clock, as for the Pass Desk code (P1). The owner stated the entry QR is dynamic; this is not yet written in the pack, so it is confirmed with the pass token design in C4.
+- When the QR cannot be scanned, the last 4 digits are entered by hand as the fallback.
+- With no connection, both are saved on the device with no limit other than the free storage, and shown as **Pending, not yet confirmed**, never as recorded.
+- When the connection returns, the app sends them to the server. The server confirms each entry, and only then does the device delete its own copy.
+
+To do before code, and details to settle while building (the decision itself is made):
+
+- Update the text that still says an offline scan is never recorded: the `CLAUDE.md` rule, PRD FR-ATT-007 and NFR-REL-005. It becomes: an offline scan is kept as Pending and is never shown as recorded until the server confirms it. This is a separate edit of those files, not yet made.
+- The backend idempotency ledger with database uniqueness (one entry per student per meal) comes first.
+- Which time counts for a late sync (device time or server receive time), the clock margin, and whether an entry made after the meal closed is refused or accepted as a late entry. These are settled by testing; no number is set yet.
+- An entry that matches no student, or several students (last 4 digits), goes to an Admin review list.
+- A lost staff phone with meal secrets: decided as a known, accepted risk for the pilot (see below).
+
+**How the QR check works (decided 16 December 2026; the prototype is not built against a server):**
+
+- **One shared meal secret per meal.** The server makes a random secret for each meal. The student phone and the scanner phone both hold it. The student phone mixes it with the student's random ID and the current 10-second window into a code and shows ID plus code as the QR. The scanner reads the ID, recalculates with the same secret and its own clock, and accepts the QR only if the codes match. The scanner holds no per-student keys.
+- **Secrets for 2 days.** Each time the app is opened online it downloads the secrets for today's meals and the next day's meals (2 days). This is the chosen working value, to be tested; more days leaves fewer phones without a secret but exposes more meals if a phone is lost. Each phone keeps them in the iOS Keychain and deletes a secret after its meal closes.
+- **No secret on the phone means no QR.** Staff use the last-4 fallback; the entry is saved as Pending.
+- **Known accepted risk (pilot).** Anyone who extracts the secrets from a scanner phone can make passes for those meals. Limits: a short key lifetime, Keychain storage, the server's one entry per student per meal, and the Admin review list. Signing keys (scanners check passes but cannot make them) are a later hardening step, not planned for the 19 December build.
+- **Sending Pending entries.** Automatic when the app is open and the connection returns, and again when the app is opened or brought forward; a "Send now" button covers anything stuck. A banner shows "N entries waiting" until the server confirms them all. Each entry has its own ID, so a retry cannot count twice. iOS does not guarantee background sending, so staff open the app on wifi after the meal and check the banner is empty. Entries are lost if the phone is lost or the app is deleted before they are sent.
+- **Scanner display:** the scanner shows only valid or invalid offline, with no student list on the phone; the server matches the name later. This was my suggestion and you have not objected; say if you want names shown offline.
+- **Clock margin:** the scanner accepts the current window plus or minus one; the margin is to be checked by testing, no number is set.
+- **Scope for 19 December.** The first backend slice is the Student answer and the Admin count. The offline QR, Pending entries and sync are not in that slice; they are shown in the prototype with local demo data and are not claimed as working against a server.
+
+## 5a. Guardian App Clip (DECIDED 16 December 2026)
+
+Real registration is planned. Still to find out before building it: the Apple Developer account and App Clip setup, the domain the backend serves for the link, Apple review, and guardian authentication (P78, still unresolved). The App Clip cannot bypass the warden decision.
 
 ## 6. Product items still open since October
 

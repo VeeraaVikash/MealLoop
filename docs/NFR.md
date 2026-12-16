@@ -165,16 +165,19 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Related PRD requirements:** [FR-ATT-007](PRD.md#fr-att-007--an-offline-or-unverifiable-scan-is-never-shown-as-success), [FR-PASS-006](PRD.md#fr-pass-006--an-unverified-pass-check-is-never-shown-as-success)
 
-**Requirement:** The initial pilot must not accept an offline QR scan as a digitally verified meal entry.
+**Requirement:** An offline QR scan or last-4 entry is never shown as a recorded or verified meal entry until the server confirms it. It may be kept on the device as Pending, labelled "Not yet confirmed", and is sent to the server when the connection returns.
 
 **Acceptance criteria:**
-- The scanner explicitly displays that entry was not recorded.
-- The system never claims a pending offline entry is committed.
-- Restoring connectivity does not silently replay an unverified entry.
+- The scanner explicitly displays that an offline entry is saved on the device and not yet confirmed.
+- The system never claims a Pending entry is committed, and the live count and recorded lists exclude it.
+- A QR is checked on the device against the meal secret and the clock before it is saved as Pending; one that fails the check is rejected.
+- The app sends Pending entries automatically when the connection returns and offers a Send now button; a banner shows how many are waiting.
+- The device deletes an entry only after the server confirms that entry. Each entry has its own ID so a retry cannot count twice, and the server keeps one entry per student per meal.
+- An entry that matches no student, or several students, goes to the Admin review list.
 
-**Verification:** Offline and network-flapping tests.
+**Verification:** Offline and network-flapping tests, including a connection that drops during a send, a retry, and two scanners with the same student.
 
-**Decision note.** This records the owner's later direction that the pilot never accepts an offline scan as a verified entry. It resolves the functional decision on scanner offline behaviour (OPEN_DECISIONS R21, formerly P5): in the pilot an offline scan is never recorded and never shown as success. A future offline queue is deferred and is not part of the pilot. **The owner is asked to confirm this reading.**
+**Decision note.** Changed on 16 December 2026 by owner decision (`OPEN_DECISIONS.md` section 5). It replaces the earlier pilot direction that an offline scan is never recorded and no queue exists (OPEN_DECISIONS R21, formerly P5). Still to settle by testing: the clock margin, which time counts for a late sync, and entries after the meal closed. The pilot accepts the known risk that a lost scanner phone exposes its meal secrets.
 
 ### NFR-REL-006 — Manual continuity and reconciliation
 **Status:** SRM approval required
@@ -284,7 +287,7 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Related PRD requirements:** [FR-ATT-007](PRD.md#fr-att-007--an-offline-or-unverifiable-scan-is-never-shown-as-success), [FR-PASS-006](PRD.md#fr-pass-006--an-unverified-pass-check-is-never-shown-as-success), [FR-OUT-016](PRD.md#fr-out-016--the-gate-checks-the-pass-and-window)
 
-**Requirement:** Because offline scans are not accepted, a site survey of Wi-Fi and mobile coverage at the Door, Pass Desk and kitchen positions (and the Gate for outings) must be completed and recorded before the pilot, with a minimum acceptable signal defined by the owner.
+**Requirement:** Because offline entries stay Pending until the server confirms them, a site survey of Wi-Fi and mobile coverage at the Door, Pass Desk and kitchen positions (and the Gate for outings) must be completed and recorded before the pilot, with a minimum acceptable signal defined by the owner.
 
 **Acceptance criteria:**
 - A recorded survey exists for each listed position.
