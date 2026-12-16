@@ -34,7 +34,7 @@ The owner changed three of the C1 decisions below on 9 to 11 December 2026 ([ADR
 
 - **Roles.** There is no Supervisor and no Food Head. The Admin resolves shortages and SOS cases and handles problem reports; Kitchen Staff start and close the meal; Super Admin is a scope inside Admin. Nine app roles. Where the text and diagrams below say Food Head / Admin, read Admin; where they say Supervisor, read Kitchen Staff (meal start and close) or Admin (shortages, SOS, problem reports).
 - **Vendor (decisions 4 and 5).** The vendor is still a restricted MealLoop user and not an API integration, but it no longer sees the approved headcount or acknowledges it. It sees the issues the Admin sends and replies Will fix or Can't fix. The approved headcount goes to Kitchen Staff only.
-- **Placeholders for the next diagram (task T01 of [`../PLAN.md`](../PLAN.md)).** Three pieces are to be placed on the wider architecture diagram and each is marked undecided: the Guardian App Clip (Prasad's remark 1; real registration or a local demo), the scanner's offline storage (the pilot rule today is never record offline; see the offline scan policy in [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md)), and private attachments (guardian video and other sensitive files, [ADR-003](../adr/ADR-003-approved-platform-backend-security.md) A6; the December pack keeps the guardian video on the phone for the speech check and keeps the uploaded video 30 days).
+- **Placeholders for the next diagram (task T01 of [`../PLAN.md`](../PLAN.md)).** Three pieces are placed on the wider architecture diagram, all decided on 16 December 2026 in [ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md): the Guardian App Clip (real registration planned), the scanner's offline storage (entries kept on the device as Pending until the server confirms), and private attachments on a college or own server (guardian video and other sensitive files, [ADR-003](../adr/ADR-003-approved-platform-backend-security.md) A6; the December pack keeps the guardian video on the phone for the speech check and keeps the uploaded video 30 days).
 - **First backend slice (planned).** One Spring Boot server and one PostgreSQL database serving a Student answer and the Admin count ([ADR-006](../adr/ADR-006-december-2026-decisions.md)). Nothing is built.
 
 ### C1 owner approval
@@ -115,7 +115,7 @@ flowchart LR
   ven -. "sees issues only, never the headcount" .-> ml
 ```
 
-**Undecided pieces for the wider diagram (task T01).** These are not in C1 because each is inside MealLoop or a client, not an outside system. They are drawn on the C2 diagram next and marked undecided there: the Guardian App Clip (real registration planned), the scanner's offline storage (pending entries, decided 16 December 2026), and private attachments.
+**Pieces for the wider diagram (task T01, decided 16 December 2026).** These are not in C1 because each is inside MealLoop or a client, not an outside system. They are drawn on the C2 diagram: the Guardian App Clip (real registration planned), the scanner's offline storage (pending entries, decided 16 December 2026), and private attachments.
 
 **Legend.** Solid line: a confirmed relationship, where users use MealLoop. Dashed line: an unverified integration or an undecided or institutional dependency; it must not be read as an existing or available integration. "Confirmed direction" in the table below means the owner approved the boundary, not that the integration exists.
 
@@ -145,7 +145,7 @@ flowchart LR
 1. Student intention is not attendance; a QR entry confirms entry, not food served or consumed (PRD DI-1, DI-3, DI-7).
 2. Live forecast, Cutoff forecast, Approved headcount, Sent (published-to-vendor) headcount, Actual entries and Final entries are separate facts (FR-HC-002).
 3. AI cannot independently grant safety permissions or block core dining (NFR-REL-008).
-4. No offline scan or pass check is represented as a digitally recorded success during the pilot (NFR-REL-001, NFR-REL-005); authorized manual continuity is **separate**, with audited reconciliation. *Decided 16 December 2026, not yet written into this rule's wording:* offline entries are kept on the device as Pending, never shown as recorded, and sent to the server later (OPEN_DECISIONS section 5).
+4. No offline scan or pass check is represented as a digitally recorded success during the pilot (NFR-REL-001, NFR-REL-005); authorized manual continuity is **separate**, with audited reconciliation. *Decided 16 December 2026, not yet written into this rule's wording:* offline entries are kept on the device as Pending, never shown as recorded, and sent to the server later (ADR-007).
 5. Outing activation, guardian video collection, retention and real reward redemption remain subject to SRM approval (NFR-DEP-004).
 6. Initial digital outing **pilot eligibility** covers the SRM-authorized cohort without participation/reliability enforcement; post-pilot eligibility requires both based on validated evidence (FR-OUT-024, FR-OUT-028).
 7. Identity has two arrangements: SRM SSO for Students and Super Admins (feasibility unverified) and individual MealLoop-managed accounts for all other internal users, including the vendor (FR-ID-001, FR-ID-002). Production actions are individually attributable (FR-ATT-015). The shared four-digit role password is a prototype interaction only (FR-ATT-013).
@@ -180,13 +180,13 @@ flowchart TB
   subgraph Server["MealLoop server boundary — proposed"]
     api["Backend application\nSpring Boot modular monolith\nHTTPS API, business rules, authorization, audit, outbox"]
     db[("PostgreSQL\nAuthoritative business state\nOutbox + audit")]
-    evidence[("Private attachment storage\nGuardian video kept 30 days, other sensitive files\nProvider and location TBD")]
+    evidence[("Private attachment storage\nGuardian video kept 30 days, other sensitive files\nCollege or own server\n(decided 16 Dec 2026); host and access rules to settle")]
     worker["Outbox dispatcher\nLogical background worker\nMay run in same backend deployable"]
   end
   idp["SRM identity service\nPotential external dependency"]
-  push["External push / messaging\nProvider TBD"]
+  push["External push / messaging\nApple push and Firebase\n(decided 16 Dec 2026)"]
   ai["Optional intelligence computation\nNot on critical write paths"]
-  ios -->|"Authenticated HTTPS; updates mechanism TBD"| api
+  ios -->|"Authenticated HTTPS; polling every few seconds now, server-sent events later"| api
   clip -. "planned" .-> api
   scan -. "sent when online; deleted after server confirms" .-> ios
   api <-->|"Transactional writes/reads"| db
@@ -197,7 +197,7 @@ flowchart TB
   api -. "Nonblocking advisory input/output only" .-> ai
 ```
 
-**Redrawn 16 December 2026.** The diagram now shows one native iOS application for all nine roles, with Guardian as a screen of it (ADR-003, A1), instead of a separate Guardian mobile-web client. This resolves the drawing side of C-34; the guardian authentication question (P78) stays open. Three pieces are placed, as task T01 of [`../PLAN.md`](../PLAN.md) asks: the Guardian App Clip (Prasad's remark 1; real registration planned by the owner on 16 December, setup open), the scanner's offline storage (decided on 16 December: Pending entries on the device, never shown as recorded; the rule text in other files is still to be updated, see [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md) section 5) and private attachment storage (guardian video is checked on the phone and the uploaded video is kept 30 days, December pack G6). The diagram is still not owner-reviewed. The **first backend slice** (Student answer saved by the server, Admin count read from it) uses only the iOS app, the backend and PostgreSQL; nothing else on the diagram is built or needed for it.
+**Redrawn 16 December 2026.** The diagram now shows one native iOS application for all nine roles, with Guardian as a screen of it (ADR-003, A1), instead of a separate Guardian mobile-web client. This resolves the drawing side of C-34; the guardian authentication question (P78) stays open. Three pieces are placed, as task T01 of [`../PLAN.md`](../PLAN.md) asks: the Guardian App Clip (Prasad's remark 1; real registration planned by the owner on 16 December, setup open), the scanner's offline storage (decided on 16 December: Pending entries on the device, never shown as recorded; the rule text in other files is still to be updated, see [ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md)) and private attachment storage (guardian video is checked on the phone and the uploaded video is kept 30 days, December pack G6). The diagram is still not owner-reviewed. The **first backend slice** (Student answer saved by the server, Admin count read from it) uses only the iOS app, the backend and PostgreSQL; nothing else on the diagram is built or needed for it.
 
 ### Container responsibilities and boundaries
 
@@ -352,7 +352,7 @@ flowchart LR
 
 - Only a committed response can show **Recorded**. A timeout needs an idempotent status check before any retry and is never assumed to have failed or succeeded.
 - Two scanners and a replay cannot count twice: the unique key decides, not the client.
-- **Offline (decided 16 Dec 2026):** a scan or last-4 entry made with no connection is saved on the device as Pending and never shown as recorded. The app sends it when online; the same unique key and idempotency key apply, and the device deletes its copy only after the server confirms. **To settle by testing:** which time counts, the clock margin, no-match or several-match last-4 entries (Admin review list), and the secret on a staff phone (accepted pilot risk, signing keys later). See [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md) section 5.
+- **Offline (decided 16 Dec 2026):** a scan or last-4 entry made with no connection is saved on the device as Pending and never shown as recorded. The app sends it when online; the same unique key and idempotency key apply, and the device deletes its copy only after the server confirms. **To settle by testing:** which time counts, the clock margin, no-match or several-match last-4 entries (Admin review list), and the secret on a staff phone (accepted pilot risk, signing keys later). See [ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md).
 - **OPEN:** whether a scan that arrives after the meal has closed is refused or accepted as a late entry.
 
 ### 2. Meal lifecycle state machine (`mess-ops`, proposed)
@@ -391,7 +391,7 @@ stateDiagram-v2
 
 - One policy interface decides every command: who is acting, in which role and scope (mess, block), on which resource. Modules call it; none re-implement it.
 - Evidence (guardian video and other sensitive files) is reached only through a backend-authorized request, never a direct storage link.
-- **OPEN:** retention, deletion and the storage provider and region.
+- **Storage:** private attachments are kept on a college or own server (decided 16 Dec 2026). **OPEN:** retention, deletion, and which server and where it is hosted.
 
 Do not draw exhaustive class diagrams from Figma screens or lock class names before the component contracts and ADRs are reviewed.
 
@@ -404,7 +404,7 @@ Required decisions **before freezing** architecture/data schema/API contracts:
 | Backend deployment shape and module boundaries | A Spring Boot modular monolith with PostgreSQL is approved ([ADR-003](../adr/ADR-003-approved-platform-backend-security.md)). Still to review: the module boundaries and an explicit owner for the meal lifecycle (T20) | [ADR-002 proposed](../adr/ADR-002-backend-shape.md) |
 | Transaction integrity and event delivery | Database uniqueness, idempotency-key semantics, outbox, audit, state transitions | NFR-REL-001/002/003/009 |
 | Production identity and guardian security | Real staff identity, delegated scopes, verified guardian contact, evidence access and data governance | NFR-SEC-001/002/003; PRD FR-ATT-015, FR-OUT-022 |
-| Cross-device updates | Evaluate polling vs streaming against the 5-second provisional refresh target | NFR-REL-004 |
+| Cross-device updates | Polling every few seconds for the first build, to meet the 5-second provisional refresh target (decided 16 Dec 2026); server-sent events are a later step | NFR-REL-004 |
 | Storage and recovery | Video location/consent, hosting cost ceiling, availability, RTO/RPO and backup restoration | NFR-PRI-007, NFR-PER-004, NFR-SCL-004 |
 | Physical pilot readiness | Connectivity survey, measured entry rate, SOS operational runbooks | NFR-REL-011, NFR-PER-007, NFR-OPS-001 |
 
