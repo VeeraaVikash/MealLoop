@@ -153,7 +153,7 @@ These data-integrity rules apply to every requirement. A requirement that breaks
 | DI-7 | **The entry QR confirms entry**, not that food was served or eaten. |
 | DI-8 | **Incompatible units are never added.** Kilograms, litres and pieces stay separate. |
 | DI-9 | **Live is not final.** Live entries are never labelled final; Final entries exist only after the meal is closed. |
-| DI-10 | **No success without a verified save.** An offline or unverifiable action is never shown as done and records nothing. |
+| DI-10 | **No success without a verified save.** An unverifiable action is never shown as done. An offline scan may be kept on the device as Pending, labelled not yet confirmed, and counts as recorded only after the server confirms it (FR-ATT-007). |
 | DI-11 | **Accountability.** Headcount changes, meal state changes, shortage resolution, waste edits, SOS closing and key decisions record who, when and why. |
 | DI-12 | **Sample data is labelled and never mixed with real data.** |
 
@@ -513,18 +513,21 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Status:** `CONFIRMED` · **Roles:** Door Scanner
 
-**Statement.** If an entry cannot be verified and saved, the app never shows success and records nothing, and staff can try again, type the digits or report a problem.
+**Statement.** If an entry cannot be verified and confirmed by the server, the app never shows it as recorded or as success. With no connection, a QR that passes the on-device check, or the last 4 digits typed by staff, is kept on the device as Pending, labelled "Not yet confirmed", and is sent when the connection returns.
 
 **Acceptance criteria.**
-1. Given no connection, when staff scan, then the screen says the entry is NOT recorded, shows the last update time and offers Try again, Type the last 4 digits and Report a problem.
-2. Given that state, then the count and every list are unchanged and no entry is queued.
-3. Given the connection returns, when staff try again, then the scan is verified and recorded normally.
+1. Given no connection, when staff scan a QR that passes the on-device check, then the screen says Saved on this device, not yet confirmed, and the entry joins the Pending list. The live count and every recorded list do not include it.
+2. Given no connection or a QR that cannot be scanned, when staff type the last 4 digits, then the entry is saved the same way as Pending.
+3. Given a QR that fails the on-device check, then it is rejected and not saved.
+4. Given Pending entries, then a banner shows how many are waiting and a Send now button is offered.
+5. Given the connection returns, then the app sends the Pending entries by itself; the server confirms each one, and only then is it recorded and removed from the device. An entry that matches no student, or several students, goes to the Admin review list.
+6. Given two entries for the same student and meal, then the server keeps one.
 
 **Dependencies:** [FR-ATT-002](#fr-att-002--scanning-a-valid-qr-records-one-entry)
 
 **Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Scan outcomes 5; Open items 2); owner decision in task prompt
 
-**Note.** For the pilot, an offline scan is never recorded and never shown as success. A future offline queue is deferred and is not part of the pilot. *Superseded by NFR-REL-005 in [`NFR.md`](NFR.md) (the owner is asked to confirm); resolves the former open decision P5 (now R21).*
+**Note.** Changed on 16 December 2026 by owner decision (`OPEN_DECISIONS.md` section 5). The earlier pilot rule, never record and no queue, is replaced by Pending entries kept on the device; nothing is recorded or shown as recorded until the server confirms it. Details still to settle by testing: the clock margin, which time counts for a late sync, and entries after the meal closed. See NFR-REL-005 in [`NFR.md`](NFR.md).
 
 #### FR-ATT-008 · Scanning is open only while the meal is in service
 
@@ -736,17 +739,18 @@ The special-meal pass is separate from hostel outing passes. The desk does not s
 
 **Status:** `CONFIRMED` · **Roles:** Pass Desk
 
-**Statement.** If a pass cannot be verified and saved, the desk never shows success and records nothing.
+**Statement.** If a pass cannot be verified and confirmed by the server, the desk never shows success or a recorded check. With no connection, a pass that passes the on-device check is kept as Pending under the same rules as FR-ATT-007.
 
 **Acceptance criteria.**
-1. Given no connection or unavailable pass data, then the screen says This pass is NOT checked and offers retry.
-2. Given that state, then no entry is recorded and none is queued.
+1. Given no connection, when a pass passes the on-device check, then the screen says Checked on this device, not yet confirmed, and the check joins the Pending list; it is not shown as recorded.
+2. Given pass data that is unavailable so the pass cannot be checked at all, then the screen says This pass is NOT checked and offers retry, and nothing is saved.
+3. Given the connection returns, then Pending checks are sent and removed from the device only after the server confirms them, as in FR-ATT-007.
 
 **Dependencies:** [FR-ATT-007](#fr-att-007--an-offline-or-unverifiable-scan-is-never-shown-as-success)
 
 **Source:** `design/reference/pass_desk_2026-10/data/pass_desk_spec.md` (Outcomes 5)
 
-**Note.** Pilot rule: an offline or unverifiable pass check records nothing and is never shown as success. *Superseded by NFR-REL-005 in [`NFR.md`](NFR.md) (the owner is asked to confirm); resolves the former open decision P5 (now R21).*
+**Note.** Changed on 16 December 2026. The owner decision covered the scanner entry; the same Pending rule is applied here for consistency, and the owner is asked to confirm it for the Pass Desk. See NFR-REL-005 in [`NFR.md`](NFR.md).
 
 #### FR-PASS-007 · Pass reissue goes through the admin pass-exception flow
 
@@ -3012,7 +3016,7 @@ Topics only. **No numbers are given here;** they are set in the non-functional r
 | Topic | What the NFR task must quantify or define | Related requirements |
 |---|---|---|
 | Availability | How available the entry, meal-state and kitchen paths must be during a meal service, and how outages are communicated | FR-ATT-002, FR-SUP-001 |
-| Offline behaviour | The pilot rule for scanning and pass checks is never record (NFR-REL-005, owner to confirm); a later offline queue is deferred; what is cached for reading | FR-ATT-007, FR-PASS-006 |
+| Offline behaviour | Offline scans and pass checks are kept on the device as Pending and recorded only after the server confirms (NFR-REL-005, decided 16 December 2026); what is cached for reading | FR-ATT-007, FR-PASS-006 |
 | Performance | Responsiveness of scan-to-confirmation, live counts and screen loads; freshness of live counts before they are marked stale | FR-ATT-002, FR-KIT-002 |
 | Data integrity | Idempotency and duplicate rejection guarantees; consistency of the shared meal state across roles | FR-ATT-005, FR-SUP-001 |
 | Privacy | Handling of masked IDs, guardian video, report photos and location | section 9 |
@@ -3122,7 +3126,7 @@ The full list, each with options and a suggested default, is in [`OPEN_DECISIONS
 - **Open (C1, December pack):** the pack has the Admin review and approve Community drafts before they publish, which differs from the automatic publication in FR-FB-005 and FR-AI-002. The requirement text is not changed until the owner answers.
 - Resolved on 9 December 2026: the vendor no longer receives or acknowledges the headcount (the Kitchen does, FR-HC-006); the vendor replies to issues the Admin sends (FR-VEN). Open: the wording of the Admin Community frames 08 to 12 ("the reply appears automatically; Log vendor reply is the fallback"), awaiting the owner.
 - Open: notification retry and escalation policy; SOS escalation targets; guardian authentication, and the authorized correction process for guardian contacts.
-- Scanner offline behaviour: the pilot rule is never record (NFR-REL-005, owner to confirm). It is listed again in `OPEN_DECISIONS.md` because the 14 to 17 December plan asks to place the scanner's offline storage on the architecture diagram; the rule is unchanged until the owner decides.
+- Scanner offline behaviour: decided on 16 December 2026 (Pending entries on the device, recorded only after the server confirms; see NFR-REL-005 and `OPEN_DECISIONS.md` section 5). Still to settle by testing: the clock margin, which time counts for a late sync, and entries after the meal closed.
 - Vendor communication channel: resolved by the issues-only scope; the fallback when the vendor cannot reach MealLoop is open.
 - The exact participation-credit and accuracy-bonus amounts, the redemption budget and reward values, and institutional approval of the incentive scheme; the reliable absence-verification method and the minimum verification coverage.
 - The production staff authentication and authorization mechanism (technical design).
