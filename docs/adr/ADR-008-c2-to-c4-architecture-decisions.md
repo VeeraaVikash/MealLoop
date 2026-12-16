@@ -42,4 +42,4 @@ These are details inside the decisions above, not open questions about them. See
 ## Consequences
 
 - PRD FR-SUP-002 (close after 30 minutes, reopen by the Admin), the backend proposal, ADR-006 SV1 and the C4 text were updated to match.
-- The December pack text was updated with change notes (README, OPEN_DECISIONS, kitchen README, FLOW_MAPS and others). The Figma and image frames are not redrawn: Kitchen `04_meal_closed` still shows the Reopen link and needs a redraw.
+- The December pack text was updated with change notes (README, OPEN_DECISIONS, kitchen README, FLOW_MAPS and others). The Figma frame Kitchen `04_meal_closed` was redrawn on 16 December 2026 (the Reopen link and its prototype hotspot removed; a note says only the Admin can reopen). The exported SVG and PNG files of the pack are not regenerated.

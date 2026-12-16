@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: MealLoop API (first slice)
-  version: 0.2.0-draft
+  version: 0.3.0-draft
   description: |
     PROPOSAL. REST contracts for the shared dining operations the iOS `RemoteAPI` calls (student answers, headcount,
     door entry, meal state, shortages, waste reports, SOS, sign-in). Nothing here is implemented and no server exists.
@@ -23,6 +23,16 @@ info:
       /headcount/acknowledgment (a vendor receiving or acknowledging the headcount) are superseded: the approved
       headcount goes to Kitchen Staff only.
     - The enum values (Role, StaffRole) and the field `supervisorName` still carry the October names.
+    16 December 2026 additions (0.3.0, docs/adr/ADR-007 and ADR-008; still a draft, nothing is implemented):
+    - /meals/{mealId}/reopen is new: only the Admin reopens a closed meal, and each reopen is audited. A meal starts at
+      its set time and closes by itself 30 minutes after it ends (ADR-008); Kitchen Staff may start early or close.
+    - A scan that reaches the server after the meal closed is accepted as a late entry: `EntryRecorded.late` is true and
+      the Admin sees it. An entry sent later from the scanner (Pending entries, ADR-007) carries `scannedAt` and
+      `source: pendingSync`; the server confirms each entry and keeps one entry per student per meal.
+    - Still to add in 0.4.0 when the offline work is built: the meal-secret download (today and the next day), the Pending
+      entries batch confirmation, the Admin review list for unmatched last-4 entries, and the outing pass signing and
+      Gate operations. These are listed, not drawn, so no shape is invented here.
+
     The first backend slice planned for 14 to 17 Dec 2026 (docs/PLAN.md) uses three existing operations:
     GET /meals/{mealId}/intentions/me (load the lunch answer), PUT /meals/{mealId}/intentions/me (save or change it)
     and GET /meals/{mealId}/intentions/counts (the Admin counts). None is implemented. The meal-and-answer read
@@ -226,7 +236,7 @@ paths:
       tags: [Meals]
       operationId: startMeal
       summary: Start the meal (Door Scanner and Pass Desk open)
-      description: 'Roles: supervisor.'
+      description: 'Roles: kitchenStaff (December 2026; the Supervisor role is removed).'
       parameters:
         - $ref: '#/components/parameters/MealId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -253,7 +263,7 @@ paths:
       tags: [Meals]
       operationId: closeMeal
       summary: Close the meal (scanning and pass checks stop)
-      description: 'Roles: supervisor. Closing does not resolve shortages or complete a waste report.'
+      description: 'Roles: kitchenStaff (December 2026). The meal also closes by itself 30 minutes after it ends. Closing does not resolve shortages or complete a waste report.'
       parameters:
         - $ref: '#/components/parameters/MealId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -275,6 +285,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
 
+  /meals/{mealId}/reopen:
+    post:
+      tags: [Meals]
+      operationId: reopenMeal
+      summary: DRAFT 0.3.0. Reopen a closed meal (Admin only, audited)
+      description: 'Roles: admin only (ADR-008). Returns the meal to `inService`. Each reopen stores who, when and why.'
+      parameters:
+        - $ref: '#/components/parameters/MealId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Reopened.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Not in the `closed` state (`invalid_state`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /meals/{mealId}/entries:
     post:
       tags: [Entries]
@@ -1317,6 +1353,14 @@ components:
           enum: [qrScan, typedLastFour]
         studentId:
           type: string
+        scannedAt:
+          type: string
+          format: date-time
+          description: DRAFT 0.3.0. When the scanner made the entry; set for entries sent later from the device.
+        source:
+          type: string
+          enum: [live, pendingSync]
+          description: DRAFT 0.3.0. `pendingSync` for an entry kept on the device and sent when online (ADR-007).
 
     EntryRecorded:
       type: object
@@ -1338,6 +1382,9 @@ components:
         hadMealResponse:
           type: boolean
           description: False adds the student to "Entered without voting".
+        late:
+          type: boolean
+          description: DRAFT 0.3.0. True for a scan that reached the server after the meal had closed (ADR-008).
         count:
           type: integer
           minimum: 0

@@ -31,7 +31,7 @@ Build for two hours per person per evening, including discussion and testing; us
 
 | Task | Owner | Dates | Finish line |
 |---|---|---|---|
-| T01 Review deployment layout | Team, led by Veer | 14 Dec | Agree where the server and database run and how the review devices connect. Place the Guardian App Clip, the scanner's offline storage and private attachments on the wider C4 diagram and mark each undecided choice |
+| T01 Review deployment layout | Team, led by Veer | 14 Dec | Agree where the server and database run and how the review devices connect. Place the Guardian App Clip, the scanner's offline storage and private attachments on the wider C4 diagram and mark each undecided choice | **Update, 16 Dec:** the architecture decisions are recorded in ADR-007 and ADR-008 (hosting on a college or own server; the App Clip, scanner offline storage and attachments are placed on the C2 diagram). The review devices' connection to the server is still to settle.
 | T02 First flow API and rules | Team, recorded by Aiyana | 14 to 15 Dec | Three operations: load lunch and the saved answer, save or change an answer, load the Admin counts. One current answer per student per meal; a repeat counts once; the server decides whether the cutoff has passed; agree the meal ID, accepted choices, cutoff and the error the app shows when a save fails |
 | T03 Assigned SwiftUI changes | Rajat | 14 Dec | Finish the assigned UI and share the checked build or branch |
 | T04 Spring Boot and PostgreSQL setup | Veer | 14 Dec | The backend starts, reaches the database and answers a check URL |
