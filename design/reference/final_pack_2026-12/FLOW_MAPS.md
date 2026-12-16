@@ -804,7 +804,7 @@ flowchart LR
   n5["Close meal confirm<br/><small>waste and shortage stay open</small>"]
   n6["Meal closed<br/><small>04 · 'Closed at 2:10 PM by you'</small>"]
   style n6 fill:#D4F25A,color:#111,stroke:#111
-  n7["Closed by mistake? Reopen<br/><small>link</small>"]
+  n7["Closed by mistake? Admin reopens<br/><small>no link on Kitchen Home (16 Dec)</small>"]
   n8["Back to Meal is live"]
   style n8 fill:#E4E4DE,color:#111,stroke:#E4E4DE
   n7 -.-> n8
@@ -813,7 +813,7 @@ flowchart LR
   n4 --> n5
   n3 --> n4
   n9["Nobody closes it"]
-  n10["1 h 30 after the meal ends"]
+  n10["30 minutes after the meal ends (16 Dec)"]
   n11["Closes by itself"]
   style n11 fill:#E4E4DE,color:#111,stroke:#E4E4DE
   n10 --> n11

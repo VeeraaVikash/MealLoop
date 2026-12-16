@@ -33,7 +33,7 @@ Every frame is editable vector and text layers imported from approved SVG mocks,
 - **Not wired, by design:** Warden `20` and `21` (flow starts), History tab opens the detail (no list drawn), Guardian Withdraw approval (no result frame), Pass Desk report rows "Can't check passes", "Crowd at the desk" and "Something else", Student Skip on Home, Meals "Meal plan" row (decision pending). Full list in `PROTOTYPE_NOTES.md`.
 
 ## Drawn 11 Dec (mocks shown in chat first, then imported and screenshot-checked)
-- Kitchen `04_meal_closed`: "Closed 2:10 PM" chip, "Closed at 2:10 PM by you.", waste and shortage notes still open, link "Closed by mistake? Reopen" (assumed).
+- Kitchen `04_meal_closed`: "Closed 2:10 PM" chip, "Closed at 2:10 PM by you.", waste and shortage notes still open, link "Closed by mistake? Reopen" (assumed; *Changed on 16 December 2026 by owner decision (ADR-008): the link is removed, only the Admin reopens).
 - Warden `22_out_now_empty`, `23_escalated_empty`, `24_history_empty`; `19`, `20`, `21` rebuilt on the real tab bar; the Ask to change return path: `25_queue_change_request` (row with a "Change" pill), `26_change_request` (Approve change or Keep as approved), `27_change_approved`, `28_change_kept`.
 - Guardian `20_out_of_tries` (three "Code not matched" tries, request closed, Done) and the grey note on `15_past_answers`.
 

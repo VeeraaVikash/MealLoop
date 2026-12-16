@@ -8,7 +8,7 @@ Owner: Veeraa Vikash (sole UI). Written 11 Dec 2026 from the design pack READMEs
 | Student | Pages rebuilt from the spec and approved mocks | Meals, Community, You, Spending, Notifications, Meal plan, Updates rows | Home Updates and prototype links, Food Head wording gone |
 | Admin | Four-tab bar, Community tab, Menu, Rewards | Today answers by mess, Community detail, loading and offline states | Food Head role removed, Admin does everything |
 | Vendor | n/a | Role kept, issues only | Vendor wording on Admin frames still waiting for a yes or no |
-| Kitchen | n/a | Start now, Close meal | Closed state, 1 h 30 auto close |
+| Kitchen | n/a | Start now, Close meal | Closed state, 1 h 30 auto close (now 30 minutes, 16 Dec, ADR-008) |
 | Warden | n/a | New Queue, Search, compare, full flow | Empty, offline, no results, Ask to change return path |
 | Guardian | n/a | Whole flow redrawn | Out of tries, past answers note, decisions G3 to G9 |
 | Pass Desk | n/a | Home is the live code | Code changes every 10 s |
@@ -58,7 +58,7 @@ Owner: Veeraa Vikash (sole UI). Written 11 Dec 2026 from the design pack READMEs
 
 ## Kitchen
 - **9 Dec:** new Home controls: Before the meal (Start now), Meal is live, Close meal sheet. Headcount and later changes arrive from the Admin, to Kitchen Staff only.
-- **11 Dec:** `04_meal_closed` added ("Closed at 2:10 PM by you", waste and shortage notes stay open, "Closed by mistake? Reopen" assumed). The meal starts by itself at its set time (staff may start early) and closes by itself **1 h 30** after the meal ends (SV1, decided). Close meal confirm opens the Closed state; Reopen returns to live.
+- **11 Dec:** `04_meal_closed` added ("Closed at 2:10 PM by you", waste and shortage notes stay open, "Closed by mistake? Reopen" assumed). The meal starts by itself at its set time (staff may start early) and closes by itself **1 h 30** after the meal ends (SV1, decided). Close meal confirm opens the Closed state; Reopen returns to live. *Changed on 16 December 2026 by owner decision (ADR-008): the close buffer is 30 minutes and only the Admin reopens; the Reopen link is removed from Kitchen Home.*
 
 ## Warden
 - **9 Dec:** new app design. Queue is an ordered list, soonest outing first (not first sent), with filters All, Today, Tomorrow, Later and a ring for time left. Search is a separate round button beside the tab bar. Compare past 3 puts today's video beside the guardian's last 3 answers (manual, by eye). Full flow: Decide, Watch video, Compare, Looks different (Call the guardian or Send to senior warden), Approve, Ask, No, Out now, Escalated, History. Black card removed from Out now; lime chip removed from the video; the grey demo-states slider button must not ship.

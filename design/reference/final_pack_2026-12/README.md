@@ -2,6 +2,8 @@
 
 Owner: Veeraa Vikash (sole UI). SwiftUI, iOS 17. Orbit design system. Frames are 393 x 852 SVG with 2x PNG previews. All data in frames is sample data.
 
+> **Changed on 16 December 2026 (after this pack):** a meal closes 30 minutes after it ends (was 1 h 30), only the Admin can reopen a closed meal (the Kitchen Home Reopen link is removed), and the meal times are breakfast 7:00 to 9:00, lunch 11:30 to 2:00 pm and dinner 7:30 to 9:00 pm for every mess. See [`docs/adr/ADR-008-c2-to-c4-architecture-decisions.md`](../../../docs/adr/ADR-008-c2-to-c4-architecture-decisions.md). The SVG and PNG frames are not redrawn; Kitchen `04_meal_closed` needs a redraw.
+
 ## Structure
 ```
 design_system/        Orbit rules, button states

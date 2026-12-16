@@ -6,13 +6,13 @@ Older items raised while building the October and November prototype (entry and 
 
 **Old numbers.** The PRD, NFR and traceability documents cite earlier numbers (P19 to P66 and the conflicts C-1 to C-12) from the October version of this file. That numbering is not repeated here; where one of those questions is still open it is restated in this list or in the requirement itself, and the rest is in git history at `44da52f`.
 
-## 1. Decided, 9 to 11 December 2026
+## 1. Decided, 9 to 16 December 2026
 
-Recorded with sources in [`adr/ADR-006-december-2026-decisions.md`](adr/ADR-006-december-2026-decisions.md).
+Recorded with sources in [`adr/ADR-006-december-2026-decisions.md`](adr/ADR-006-december-2026-decisions.md) (9 to 11 December) and [`adr/ADR-007-offline-entry-and-c2-platform-choices.md`](adr/ADR-007-offline-entry-and-c2-platform-choices.md) and [`adr/ADR-008-c2-to-c4-architecture-decisions.md`](adr/ADR-008-c2-to-c4-architecture-decisions.md) (16 December).
 
 | ID | Decision |
 |---|---|
-| SV1 | The meal starts by itself at its set time and closes by itself 1 h 30 after it ends; Kitchen Staff may start early or close once service is done |
+| SV1 | The meal starts by itself at its set time and closes by itself 30 minutes after it ends (changed from 1 h 30 on 16 December, ADR-008); Kitchen Staff may start early or close once service is done |
 | SV2, SV3, SV4, SV6 | No Supervisor and no Food Head: the Admin resolves shortages and SOS cases, handles problem reports and issues and resets the shared staff passwords; an SOS reaches the Admin and Kitchen Staff |
 | SV5, SV7 | The four mess supervisors leave the app; Door Scanner and Pass Desk keep their SOS panel |
 | (9 Dec) | Super Admin stays inside Admin (More, People and access); nine app roles |
@@ -22,6 +22,12 @@ Recorded with sources in [`adr/ADR-006-december-2026-decisions.md`](adr/ADR-006-
 | W3, W5, W7, W10, S1 | First sent goes first; Next student is the main button; a request waits in the queue after Ask; search covers Escalated and shows first name plus last 4; the round Search button stays Warden only |
 | PD1 to PD3 | One code for the whole meal; the desk records nothing; Mark done is the only way a reissue becomes Done |
 | A1 to A7 | The assumptions drawn on 9 December were confirmed on 11 December |
+| (16 Dec) offline scan | An offline QR or last-4 entry is kept on the device as Pending and recorded only after the server confirms it; the shared meal secret is held for 2 days (ADR-007) |
+| (16 Dec) App Clip | Guardian App Clip: real registration planned |
+| (16 Dec) C2 platform | Attachments on a college or own server; push through Apple and Firebase; polling now, server-sent events later |
+| (16 Dec) C2 sessions, hosting, sign-in | 7-day refresh token for now; backend and database on a college or own server; MealLoop accounts first and SRM SSO later (ADR-008) |
+| (16 Dec) C3 modules | `dining-core` owns the meal lifecycle; Feedback, Community and Rewards get their own module (ADR-008) |
+| (16 Dec) C4 rules | Late scans accepted and marked late; only the Admin reopens a meal; the meal closes 30 minutes after it ends; server-signed outing pass; an expired pass needs a new request; a late return is recorded late and the warden is told; every attachment deleted after 30 days (ADR-008) |
 
 ## 2. Awaiting Prasad (proposed, not decided)
 
@@ -55,44 +61,12 @@ Recorded with sources in [`adr/ADR-006-december-2026-decisions.md`](adr/ADR-006-
 | Community | C1 (AI drafts need Admin approval, replacing automatic publication), C2 to C8 (declines, reopen count, tiles, read percentage, announcements, polls) |
 | Menu and rewards | M1 to M6 (toast, one-week replace, weekday or day-order, remove or rename, non-veg shape, Tell students off) and R1 to R5 (penalties, who edits rules, rule for wrong regulars, applies from the next meal, ruler ranges) |
 | More | O1 (demo states only behind a debug flag) |
+| Offline entry details (the decision is made, see ADR-007) | The clock margin (the scanner accepts the current 10-second window plus or minus one; the margin is checked by testing), which time counts for a late sync (device time or server receive time), whether an entry made after the meal closed is refused or accepted as a late entry, and whether the scanner shows a student name offline (today: only valid or invalid) |
+| C2 platform details (the choices are made, see ADR-007 and ADR-008) | Which college server holds the backend, database and attachments, how it is hosted and confirmed with SRM or the college; Apple push and Firebase account setup; the polling interval and when to move to server-sent events; the Apple Developer account, domain and review for the App Clip; the session device policy and instant revocation; SRM SSO when SRM confirms it |
+| Meal rules details (the decisions are made, see ADR-008) | Redraw Kitchen `04_meal_closed` in Figma without the Reopen link and show the Admin reopen; the name of the `engagement` module |
+| Outing pass details (the decisions are made, see ADR-008) | The Ed25519 signature is the working choice, settled when building; how the Gate app shows the manual route when offline |
 
-## 5. Offline scan policy (DECIDED 16 December 2026)
-
-| Question | Today | Options |
-|---|---|---|
-| What does the Door Scanner or Pass Desk do with no connection? | **Never record.** The repository rule (`CLAUDE.md`), PRD FR-ATT-007 and NFR-REL-005 say an offline or unverified scan is never recorded and never shown as recorded: the screen says "No connection. This entry is NOT recorded." and nothing is queued. The pilot rule is marked "owner to confirm" | **A.** Keep never-record (the redesign frontend in `MealLoop-mess` does this). **B.** Durable pending scans kept on the phone and reconciled later against a backend idempotency ledger, with database uniqueness (the 14 to 17 December plan, task T01, asks to place "the scanner's offline storage" on the architecture diagram, and `MealLoop-mess` lists this as a release gate) |
-
-**Decided by the owner, 16 December 2026 (option B, narrowed). Option A, never record offline, is replaced:**
-
-- The dynamic entry QR is the main path. The scanner checks it on the device against the secret and the clock, as for the Pass Desk code (P1). The owner stated the entry QR is dynamic; this is not yet written in the pack, so it is confirmed with the pass token design in C4.
-- When the QR cannot be scanned, the last 4 digits are entered by hand as the fallback.
-- With no connection, both are saved on the device with no limit other than the free storage, and shown as **Pending, not yet confirmed**, never as recorded.
-- When the connection returns, the app sends them to the server. The server confirms each entry, and only then does the device delete its own copy.
-
-To do before code, and details to settle while building (the decision itself is made):
-
-- Update the text that still says an offline scan is never recorded: the `CLAUDE.md` rule, PRD FR-ATT-007 and NFR-REL-005. It becomes: an offline scan is kept as Pending and is never shown as recorded until the server confirms it. This is a separate edit of those files, not yet made.
-- The backend idempotency ledger with database uniqueness (one entry per student per meal) comes first.
-- Which time counts for a late sync (device time or server receive time), the clock margin, and whether an entry made after the meal closed is refused or accepted as a late entry. These are settled by testing; no number is set yet.
-- An entry that matches no student, or several students (last 4 digits), goes to an Admin review list.
-- A lost staff phone with meal secrets: decided as a known, accepted risk for the pilot (see below).
-
-**How the QR check works (decided 16 December 2026; the prototype is not built against a server):**
-
-- **One shared meal secret per meal.** The server makes a random secret for each meal. The student phone and the scanner phone both hold it. The student phone mixes it with the student's random ID and the current 10-second window into a code and shows ID plus code as the QR. The scanner reads the ID, recalculates with the same secret and its own clock, and accepts the QR only if the codes match. The scanner holds no per-student keys.
-- **Secrets for 2 days.** Each time the app is opened online it downloads the secrets for today's meals and the next day's meals (2 days). This is the chosen working value, to be tested; more days leaves fewer phones without a secret but exposes more meals if a phone is lost. Each phone keeps them in the iOS Keychain and deletes a secret after its meal closes.
-- **No secret on the phone means no QR.** Staff use the last-4 fallback; the entry is saved as Pending.
-- **Known accepted risk (pilot).** Anyone who extracts the secrets from a scanner phone can make passes for those meals. Limits: a short key lifetime, Keychain storage, the server's one entry per student per meal, and the Admin review list. Signing keys (scanners check passes but cannot make them) are a later hardening step, not planned for the 19 December build.
-- **Sending Pending entries.** Automatic when the app is open and the connection returns, and again when the app is opened or brought forward; a "Send now" button covers anything stuck. A banner shows "N entries waiting" until the server confirms them all. Each entry has its own ID, so a retry cannot count twice. iOS does not guarantee background sending, so staff open the app on wifi after the meal and check the banner is empty. Entries are lost if the phone is lost or the app is deleted before they are sent.
-- **Scanner display:** the scanner shows only valid or invalid offline, with no student list on the phone; the server matches the name later. This was my suggestion and you have not objected; say if you want names shown offline.
-- **Clock margin:** the scanner accepts the current window plus or minus one; the margin is to be checked by testing, no number is set.
-- **Scope for 19 December.** The first backend slice is the Student answer and the Admin count. The offline QR, Pending entries and sync are not in that slice; they are shown in the prototype with local demo data and are not claimed as working against a server.
-
-## 5a. Guardian App Clip (DECIDED 16 December 2026)
-
-Real registration is planned. Still to find out before building it: the Apple Developer account and App Clip setup, the domain the backend serves for the link, Apple review, and guardian authentication (P78, still unresolved). The App Clip cannot bypass the warden decision.
-
-## 6. Product items still open since October
+## 5. Product items still open since October
 
 | # | Decision | Suggested default |
 |---|---|---|
@@ -111,7 +85,7 @@ Real registration is planned. Still to find out before building it: the Apple De
 | OP-13 | How Guardian, Warden, Gate Security and Vendor sign in for real (the Guardian design is an SMS link with a code) | Seeded staff sign-in in the prototype |
 | OP-14 | What "Forgot password?" does; who may revoke an Admin account | A message that says to ask the admin |
 
-## 7. Technical items still open
+## 6. Technical items still open
 
 | # | Decision | Suggested default |
 |---|---|---|
@@ -123,7 +97,7 @@ Real registration is planned. Still to find out before building it: the Apple De
 | T-6 | Backend hosting | Decide with the first backend slice (task T01 in [`PLAN.md`](PLAN.md)); institution server or cloud |
 | T-7 | Where the first slice runs and how the review iPhone reaches it | Decide on 14 December (T01); a developer's machine first |
 
-## 8. Networking and RemoteAPI (from 15 November 2026, still open)
+## 7. Networking and RemoteAPI (from 15 November 2026, still open)
 
 `HTTPClient` and `RemoteAPI` were built against the OpenAPI draft (0.2.0) with no server. Each row below is a choice the code had to make; the suggested default is what the code does today, not a decision.
 

@@ -177,7 +177,7 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Verification:** Offline and network-flapping tests, including a connection that drops during a send, a retry, and two scanners with the same student.
 
-**Decision note.** Changed on 16 December 2026 by owner decision (`OPEN_DECISIONS.md` section 5). It replaces the earlier pilot direction that an offline scan is never recorded and no queue exists (OPEN_DECISIONS R21, formerly P5). Still to settle by testing: the clock margin, which time counts for a late sync, and entries after the meal closed. The pilot accepts the known risk that a lost scanner phone exposes its meal secrets.
+**Decision note.** Changed on 16 December 2026 by owner decision ([ADR-007](adr/ADR-007-offline-entry-and-c2-platform-choices.md)). It replaces the earlier pilot direction that an offline scan is never recorded and no queue exists (OPEN_DECISIONS R21, formerly P5). Still to settle by testing: the clock margin, which time counts for a late sync, and entries after the meal closed. The pilot accepts the known risk that a lost scanner phone exposes its meal secrets.
 
 ### NFR-REL-006 — Manual continuity and reconciliation
 **Status:** SRM approval required

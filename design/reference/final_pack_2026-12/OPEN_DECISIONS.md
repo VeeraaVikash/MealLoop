@@ -72,7 +72,7 @@ Answer these and the matching README gets a final status. IDs match the READMEs.
 
 ## Supervisor role removed (9 Dec 2026): decided
 Supervisor frames are kept in Figma `99 Archive`, nothing deleted. Kitchen, Door Scanner and Pass Desk keep their older frames (no redraw), with the wording updated.
-- **SV1. Decided (11 Dec): 1 h 30.** The meal starts automatically at its set time; staff can start early. It closes automatically 1 h 30 after the meal ends; staff can close it manually once done. Drawn in `kitchen/` (`01` to `04`, including the Closed state).
+- **SV1. Decided (11 Dec): 1 h 30. *Changed on 16 December 2026 by owner decision (ADR-008): it closes 30 minutes after the meal ends, and only the Admin can reopen a closed meal.** The meal starts automatically at its set time; staff can start early. It closes automatically 1 h 30 after the meal ends (now 30 minutes); staff can close it manually once done. Drawn in `kitchen/` (`01` to `04`, including the Closed state).
 - **SV2. Decided (11 Dec).** There is no Food Head role. Shortages and SOS cases are resolved and closed by the Admin. Kitchen Staff claims and checks.
 - **SV3. Decided.** Problem reports and shortages go to the admin (Admin). Figma now says "Sent to the admin", "Admin saw it", "Send to the admin". "Ravi" was the Supervisor's name; it is gone from the staff apps and Admin ("Owner Kitchen" in Admin surplus).
 - **SV4. Decided (11 Dec).** The Admin issues and resets the shared staff passwords ("Ask the admin" on every password screen).
@@ -96,13 +96,13 @@ Student: Getting started, "How points work" redraw, notification settings, instr
 - **A4.** Student Notification items and the settings entry point.
 - **A5.** Prototype "time step" taps on Outings and Admin Today (see `PROTOTYPE_NOTES.md`).
 - **A6.** Community: students can comment (anonymous, visible to the team); "Hidden" means hidden by the admin for breaking a rule.
-- **A7.** Warden search hint "try the last 4 digits"; Kitchen auto-close buffer 1 h 30.
+- **A7.** Warden search hint "try the last 4 digits"; Kitchen auto-close buffer 1 h 30 (now 30 minutes, 16 Dec, ADR-008).
 
 **A1 to A7 confirmed 11 Dec 2026.**
 
 ## Decided and drawn 11 Dec 2026
 - **No Food Head role.** Shortages, SOS, staff passwords and problem reports are the Admin's job. The word "Food Head" is gone from Figma (pages 04, 05, 07, 09, 10, 12, 16) and from this pack.
-- **Kitchen** `04_meal_closed`: "Closed 2:10 PM" chip, "Closed at 2:10 PM by you", waste and shortage notes stay open, small "Closed by mistake? Reopen" link (assumed).
+- **Kitchen** `04_meal_closed`: "Closed 2:10 PM" chip, "Closed at 2:10 PM by you", waste and shortage notes stay open, small "Closed by mistake? Reopen" link (assumed; *Changed on 16 December 2026 by owner decision (ADR-008): the link is removed, only the Admin reopens).
 - **Warden** `22` to `24` (empty Out now, Escalated, History) and `25` to `28` (Ask to change comes back: Queue row with a "Change" pill, decision page with Approve change or Keep as approved, Changed, Kept). `19` to `21` rebuilt on the real Warden tab bar.
 - **Guardian** `20_out_of_tries`: three "Code not matched" tries, request closed, Done. The request closes when tries run out (assumed, same as G8).
 - Warden defaults (unchanged, no objection): first sent goes first (W3), Next student is the main button (W5), a request waits in the queue after Ask (W7), search covers Escalated and shows first name plus last 4 (W10); the round Search button stays Warden only (S1).

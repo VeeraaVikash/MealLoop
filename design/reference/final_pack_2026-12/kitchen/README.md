@@ -11,8 +11,8 @@ Figma: page `16 Redesign 9 Dec`, section "Kitchen · Home controls (9 Dec)". The
 - `04_meal_closed` (added 11 Dec) - "Closed 2:10 PM" chip, "Closed at 2:10 PM by you.", waste and shortage notes still open, link "Closed by mistake? Reopen" (assumed; returns to `02`).
 
 ## Assumptions to confirm
-- Auto-close buffer is 1 h 30 after the meal ends (SV1 decided 11 Dec).
-- The Reopen link on the Closed state is assumed.
+- Auto-close buffer is 1 h 30 after the meal ends (SV1 decided 11 Dec). *Changed on 16 December 2026 by owner decision (ADR-008): 30 minutes after the meal ends.*
+- The Reopen link on the Closed state was assumed. *Changed on 16 December 2026 by owner decision (ADR-008): the link is removed; only the Admin reopens a closed meal. Frame `04_meal_closed` in Figma still shows the link and needs a redraw.*
 
 ## Not verified
 Not run in the app. Stand-in fonts; times and counts are illustrative.
