@@ -8,9 +8,9 @@
 | Document control | Status |
 |---|---|
 | **C1 — System Context** | **OWNER APPROVED — 24 October 2026** (see [C1 owner approval](#c1-owner-approval)) |
-| **C2 — Container** | PARTLY DECIDED: the client platform, backend and security choices are owner approved ([ADR-003](../adr/ADR-003-approved-platform-backend-security.md)); the container diagram and responsibilities are an UNREVIEWED DRAFT |
-| **C3 — Component** | NOT STARTED |
-| **C4 — Code** | SELECTIVE / DEFERRED |
+| **C2 — Container** | DECIDED: platform, backend, security and the 16 December choices are owner decisions ([ADR-003](../adr/ADR-003-approved-platform-backend-security.md), [ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md), [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)); the container diagram is drawn for the owner's review |
+| **C3 — Component** | DECIDED 16 December 2026; drawing awaiting review |
+| **C4 — Code** | DECIDED for four areas 16 December 2026; drawings awaiting review |
 | **Overall architecture** | STILL UNDER REVIEW |
 
 > This is an architecture proposal informed by [PRD v0.3](../PRD.md) and [NFR v0.3](../NFR.md). Both are still review drafts under owner review and are not owner-approved. Do not present proposed infrastructure or external integrations as deployed, confirmed, or institutionally authorized. The existing [ADR-002](../adr/ADR-002-backend-shape.md), [backend proposal](../backend/BACKEND_PROPOSAL.md), and [first-slice OpenAPI](../backend/openapi.yaml) remain proposals, not decisions approved by this document.
@@ -20,9 +20,9 @@
 | Level | Question answered | Status in this draft |
 |---|---|---|
 | **C1 — System Context** | Who uses MealLoop, and what systems does it interact with? | **Owner approved — 24 October 2026** ([record](#c1-owner-approval)) |
-| **C2 — Container** | Which independently deployable applications and data stores form MealLoop? | **Platform, backend and security choices approved (ADR-003); the container diagram below is an UNREVIEWED DRAFT** |
-| **C3 — Component** | Which components/modules inside the backend own each business operation and boundary? | **Not started** |
-| **C4 — Code** | How do classes, interfaces and code collaborate inside a selected component? | **Selective and deferred; optional for complex components** |
+| **C2 — Container** | Which independently deployable applications and data stores form MealLoop? | **Choices decided (ADR-003, ADR-007, ADR-008); the container diagram below is drawn and awaits the owner's review** |
+| **C3 — Component** | Which components/modules inside the backend own each business operation and boundary? | **Decided 16 December 2026; drawing awaits review** |
+| **C4 — Code** | How do classes, interfaces and code collaborate inside a selected component? | **Selective: four areas decided 16 December 2026; drawings await review** |
 
 "C4 model" is the name for all these views. A full class-level diagram is **not** a prerequisite for every feature. A C4 *container* means an application or data store that can execute or deploy separately, not a Docker container.
 
@@ -154,7 +154,7 @@ flowchart LR
 
 ## C2 — Container view
 
-> **UNREVIEWED DRAFT (diagram and responsibilities).** The container diagram and the responsibility table below have not been reviewed or approved by the owner and are not expanded in this revision. C1 is owner approved. The platform, backend and security **choices** listed next were approved by the owner and are recorded in [ADR-003](../adr/ADR-003-approved-platform-backend-security.md); approving them does not approve this diagram.
+> **Diagram awaiting the owner's review.** The container choices are decided by the owner: [ADR-003](../adr/ADR-003-approved-platform-backend-security.md) (platform, backend, security), [ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md) and [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md) (16 December 2026). The drawing itself has not been reviewed. None of this is SRM approval; hosting, the college server and SRM SSO still need SRM or the college to confirm.
 
 ### Owner-approved C2 choices (ADR-003)
 
@@ -164,7 +164,7 @@ flowchart LR
 | Backend | Spring Boot (Java) modular monolith; PostgreSQL for structured persistent data; private object storage for guardian videos and sensitive attachments; no premature microservices, Kafka, Kubernetes or Redis dependency |
 | Security | Spring Security; signed JWT access tokens with RS256 and a 15-minute lifetime; rotating opaque refresh tokens; RBAC plus resource and scope authorization |
 
-**Still open (not approved):** refresh-session storage, lifetimes and device policy; immediate revocation; password hashing configuration; multi-factor authentication; password recovery; login rate limiting; iOS Keychain strategy; FCM or APNs; outbox details; polling or server-sent events; hosting; storage provider, region, retention and backup policy; SRM SSO protocol and availability ([ADR-004](../adr/ADR-004-authentication-session-and-delivery-options.md), [`OPEN_DECISIONS.md`](../OPEN_DECISIONS.md)). Module boundaries inside the monolith, including who owns the meal lifecycle (T20), are not decided.
+**Decided on 16 December 2026 ([ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md), [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)):** a 7-day refresh token for now; the backend and database on a college or own server (SRM or the college still has to confirm it); MealLoop-managed accounts for the pilot with SRM SSO later; Apple push and Firebase; polling now and server-sent events later; attachments on the college or own server. **Still to settle (details, not open decisions):** the session device policy and instant revocation; password hashing configuration; multi-factor authentication; password recovery; login rate limiting; iOS Keychain strategy; outbox details; backup policy; SRM SSO protocol when SRM confirms it ([ADR-004](../adr/ADR-004-authentication-session-and-delivery-options.md), [`OPEN_DECISIONS.md`](../OPEN_DECISIONS.md)).
 
 **Shape:** one Spring Boot backend deployable with clear internal modules and one PostgreSQL database (approved, ADR-003). This fits the four-person team and one-mess pilot better than mandatory microservices. The internal modules, hosting and providers remain proposals until reviewed.
 
@@ -256,19 +256,19 @@ These are questions only. Nothing here is a design, and none is approved.
 - How is account administration audited (provisioning, role and scope changes, deactivation, reset initiation)?
 - How does the guardian screen (and the App Clip, if adopted) authenticate a guardian, given that phone control and live video are not proof of identity?
 
-## C3 — Component view (DRAFT, not yet reviewed)
+## C3 — Component view (decisions made 16 December 2026, drawing awaiting review)
 
-> **UNREVIEWED DRAFT.** Nothing in C3 is approved. These are **internal** modules of the one Spring Boot deployable, not C2 containers. The module list follows [`../backend/BACKEND_PROPOSAL.md`](../backend/BACKEND_PROPOSAL.md).
+> **Module choices decided on 16 December 2026 ([ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)); the drawing awaits the owner's review.** These are **internal** modules of the one Spring Boot deployable, not C2 containers. The module list follows [`../backend/BACKEND_PROPOSAL.md`](../backend/BACKEND_PROPOSAL.md).
 
-### Meal start and close: one owner (proposed, 16 December 2026)
+### Meal start and close: one owner (decided 16 December 2026)
 
-The owner said that **Kitchen Staff** start and close the meal (Supervisor removed, ADR-006). Taking that role decision to the backend, the proposal is:
+Kitchen Staff start and close the meal (Supervisor removed, ADR-006), and only the Admin can reopen it. In the backend:
 
-- **`mess-ops` owns the meal lifecycle state machine** (scheduled, started, closed, reopened) in its own table: the state, who or what changed it (Kitchen Staff, or the timer), and when. The timer starts the meal at its set time and closes it 1 h 30 after the meal ends (SV1). Both the Kitchen Staff commands and the timer go through the same state machine.
-- **`dining-core` owns the meal itself** (messes, meals, menus, intentions, headcounts, entries) and **reads** the state through the `mess-ops` interface. It never writes it.
-- This replaces the earlier wording where `dining-core` published `MealStarted` and `MealClosed` while `mess-ops` owned the transitions. After this change only `mess-ops` publishes them.
+- **`dining-core` owns the meal lifecycle state machine** (scheduled, started, closed, reopened) next to the meal itself: the state, who or what changed it (Kitchen Staff, the Admin or the timer), and when. The timer starts the meal at its set time and closes it 30 minutes after the meal ends (ADR-008, replacing the 1 h 30 of SV1). Kitchen Staff commands, the Admin reopen and the timer all go through the same state machine.
+- **`mess-ops` reads the meal state** through the `dining-core` interface for shortages, waste and SOS. It never writes it.
+- `dining-core` publishes `MealStarted` and `MealClosed`, as in the earlier backend proposal.
 
-This is a proposal for the owner to confirm. It answers task T20; it is not recorded as decided.
+This answers task T20 ([ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)).
 
 ### Component diagram
 
@@ -277,9 +277,9 @@ flowchart TB
   ios["iOS app\nnine roles"]
   subgraph backend["Spring Boot modular monolith — proposed"]
     idm["Identity and Access\nprincipals, roles, scopes, mess and block policy"]
-    dining["dining-core\nmeals, menus, intentions, headcounts,\nentries, special passes"]
-    ops["mess-ops\nMEAL LIFECYCLE STATE MACHINE (start, close, reopen, timer),\nshortages, waste, SOS, staff passwords"]
-    com["Feedback, Community, Rewards\nreports, polls, news, comments, credits"]
+    dining["dining-core\nMEAL LIFECYCLE STATE MACHINE (start, close, reopen, timer),\nmeals, menus, intentions, headcounts, entries, special passes"]
+    ops["mess-ops\nshortages, waste, SOS, staff passwords"]
+    com["engagement (working name)\nfeedback, community, rewards:\nreports, polls, news, comments, credits"]
     out["outings\nrequest state machine, guardian evidence refs,\nwarden decision, gate exit and return"]
     notif["notifications\noutbox, delivery attempts, push tokens"]
     intel["intelligence (later, optional)\nadvisory only"]
@@ -291,9 +291,9 @@ flowchart TB
   ios --> ops
   ios --> com
   ios --> out
-  dining -->|"reads meal state (interface)"| ops
-  ops -->|"MealStarted, MealClosed, ShortageReported, SOSRaised"| notif
-  dining -->|"EntryRecorded, HeadcountSent"| notif
+  ops -->|"reads meal state (interface)"| dining
+  ops -->|"ShortageReported, SOSRaised"| notif
+  dining -->|"MealStarted, MealClosed, EntryRecorded, HeadcountSent"| notif
   out -->|"GateExit, GateReturn"| notif
   dining -->|"reads confirmed exits only (interface)"| out
   out --> files
@@ -313,9 +313,9 @@ Rules the diagram stands for: no module writes another module's tables or import
 | Component | Owns | Reads from | Status |
 |---|---|---|---|
 | Identity and Access | principals, sessions, role and scope assignment, mess and block policy | none | Proposed |
-| `dining-core` | meals, menus, intentions and cutoff, forecast and headcount versions, entries, special passes | `mess-ops` (meal state), `outings` (confirmed exits) | Proposed |
-| `mess-ops` | **meal lifecycle state machine**, shortages, waste reports, SOS cases, staff role passwords | `dining-core` (meal and menu, through its interface) | Proposed; owner of start and close pending confirmation |
-| Feedback, Community, Rewards | reports, publication, moderation, News, Polls, comments, credits | `dining-core` (meal context) | Proposed; module name and placement open |
+| `dining-core` | **meal lifecycle state machine**, meals, menus, intentions and cutoff, forecast and headcount versions, entries, special passes | `outings` (confirmed exits) | Decided 16 Dec 2026 (ADR-008) |
+| `mess-ops` | shortages, waste reports, SOS cases, staff role passwords | `dining-core` (meal state, meal and menu, through its interface) | Proposed |
+| `engagement` (working name): Feedback, Community, Rewards | reports, publication, moderation, News, Polls, comments, credits | `dining-core` (meal context, through its interface) | Decided 16 Dec 2026 as its own module; name to settle |
 | `outings` | outing requests and state machine, guardian evidence references, warden decisions, gate events | Identity (guardian and warden scope) | Proposed |
 | `notifications` | outbox, delivery attempts, push tokens | outbox only | Proposed |
 | `intelligence` | nothing in the core database | exported verified data | Later, optional |
@@ -324,15 +324,14 @@ Rules the diagram stands for: no module writes another module's tables or import
 
 - Component diagrams for the **Dining/Entry** and **Outings/Evidence** slices in more detail (SOS and Community as needed).
 - Command and query ownership, cross-module contracts and outbox event definitions.
-- Duplicate handling and races: a scan arriving as the meal closes, two scanners, gate replay. The scan-versus-close rule, including late syncs of offline Pending entries, is still open.
+- Duplicate handling and races: a scan arriving as the meal closes, two scanners, gate replay. A scan after the meal has closed is accepted as a late entry and marked late (ADR-008).
 - Manual entry and reconciliation provenance, and coverage calculations.
 - Scoped access at both the endpoint and the object or file layer.
 - Contention and response targets against NFR-REL-004 and NFR-PER-001/002.
-- Where Feedback, Community and Rewards live (own module or inside `mess-ops`). Not decided.
 
-## C4 — Code level (DRAFT, selective)
+## C4 — Code level (decisions made 16 December 2026, selective)
 
-> **UNREVIEWED DRAFT.** C4 is drawn only for the four areas below, where the rules are strict enough that the shape matters. No class names are fixed and no code exists. It uses only rules already in the PRD, the NFR and the December pack; anything not decided is marked OPEN.
+> **Rules decided on 16 December 2026 ([ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md), [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)); the drawings await the owner's review.** C4 is drawn only for the four areas below, where the rules are strict enough that the shape matters. No class names are fixed and no code exists. It uses only rules already in the PRD, the NFR and the December pack; anything still to settle is marked as a detail.
 
 ### 1. Record a meal entry (`dining-core`)
 
@@ -341,7 +340,7 @@ An entry QR proves entry, not that food was served.
 ```mermaid
 flowchart LR
   req["POST entry\nstaff, meal, student code, idempotency key"] --> auth["Check staff identity, permission and assigned mess"]
-  auth --> state["Read meal state from mess-ops (interface)"]
+  auth --> state["Read meal state (dining-core)"]
   state --> proof["Check QR or identity proof"]
   proof --> tx{"One database transaction"}
   tx -->|"new"| save["Save entry and audit event\nunique key (meal, student)"]
@@ -353,20 +352,20 @@ flowchart LR
 - Only a committed response can show **Recorded**. A timeout needs an idempotent status check before any retry and is never assumed to have failed or succeeded.
 - Two scanners and a replay cannot count twice: the unique key decides, not the client.
 - **Offline (decided 16 Dec 2026):** a scan or last-4 entry made with no connection is saved on the device as Pending and never shown as recorded. The app sends it when online; the same unique key and idempotency key apply, and the device deletes its copy only after the server confirms. **To settle by testing:** which time counts, the clock margin, no-match or several-match last-4 entries (Admin review list), and the secret on a staff phone (accepted pilot risk, signing keys later). See [ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md).
-- **OPEN:** whether a scan that arrives after the meal has closed is refused or accepted as a late entry.
+- **Decided 16 Dec 2026:** a scan that reaches the server after the meal has closed is accepted as a late entry, marked late, and the Admin sees it (ADR-008).
 
-### 2. Meal lifecycle state machine (`mess-ops`, proposed)
+### 2. Meal lifecycle state machine (`dining-core`, decided 16 December 2026)
 
 ```mermaid
 stateDiagram-v2
   [*] --> Scheduled
   Scheduled --> Started: Kitchen Staff start now, or the timer at the set time
-  Started --> Closed: Kitchen Staff close, or the timer 1 h 30 after the meal ends
-  Closed --> Started: Kitchen Staff reopen
+  Started --> Closed: Kitchen Staff close, or the timer 30 minutes after the meal ends
+  Closed --> Started: Admin reopen
 ```
 
-- Every change records who or what made it (a Kitchen Staff member or the timer) and when. The clock that decides the timer is the server's, never the device's.
-- The reopen path follows the Kitchen Home frames of the December pack; its limits (how long, who is told) are not written down in the pack and stay OPEN.
+- Every change records who or what made it (a Kitchen Staff member, the Admin or the timer) and when. The clock that decides the timer is the server's, never the device's.
+- Only the Admin can reopen a closed meal (ADR-008). The Reopen link on Kitchen Home in the December pack is removed; the pack frames are not yet redrawn.
 
 ### 3. Outing approval and gate pass
 
@@ -385,13 +384,13 @@ stateDiagram-v2
 ```
 
 - The guardian video check starts only after Accept; the warden is always the second approver.
-- **OPEN:** the pass token and its signing design (deferred), what happens when a pass expires unused, and the outcomes for a late return.
+- **Decided 16 Dec 2026 (ADR-008):** the pass is a server-signed pass; the Gate app checks the signature and the window, and the server records exit and return. An unused pass expires, nothing is recorded as an exit, the student and warden are told, and the student requests again. A late return is recorded with a late flag and the warden and guardian are notified; nothing is approved automatically. **To settle while building:** the signature details, whether an offline Gate checks a signed pass, and how a cancelled pass reaches an offline Gate.
 
 ### 4. Authorization and evidence access
 
 - One policy interface decides every command: who is acting, in which role and scope (mess, block), on which resource. Modules call it; none re-implement it.
 - Evidence (guardian video and other sensitive files) is reached only through a backend-authorized request, never a direct storage link.
-- **Storage:** private attachments are kept on a college or own server (decided 16 Dec 2026). **OPEN:** retention, deletion, and which server and where it is hosted.
+- **Storage:** private attachments are kept on a college or own server (decided 16 Dec 2026). Every attachment, including the guardian video, is deleted 30 days after it is stored (ADR-008). **To settle:** which college server and how it is hosted.
 
 Do not draw exhaustive class diagrams from Figma screens or lock class names before the component contracts and ADRs are reviewed.
 
