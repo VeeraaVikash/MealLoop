@@ -4,6 +4,8 @@
 - Scope: only the choices listed in the mapping table. Everything else stays `Proposed`, `Recommended`, `Unverified` or `Open` (see [ADR-004](ADR-004-authentication-session-and-delivery-options.md) and `docs/OPEN_DECISIONS.md`).
 - Partly supersedes the authentication wording of [ADR-002](ADR-002-backend-shape.md) ("role-based bearer tokens carrying role and mess").
 
+> **Update (15 December 2026):** A1 and A14 name the 11 roles of October. Since 9 to 11 December 2026 there are nine app roles (the Supervisor and Food Head are removed, Super Admin is a scope inside Admin, the Vendor sees issues only); see [ADR-006](ADR-006-december-2026-decisions.md). All other approved choices (A2 to A13) stand.
+
 ## Mapping of the approved choices
 
 | ID | Approved choice |

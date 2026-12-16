@@ -1,6 +1,6 @@
 # MealLoop — Non-Functional Requirements (NFR)
-**Version:** 0.3 — Consolidated Review Draft  
-**Date:** 24 October 2026  
+**Version:** 0.4 — Consolidated Review Draft  
+**Date:** 15 December 2026  
 **Product:** MealLoop  
 **Initial deployment:** Meenakshi Girls' Mess, SRMIST Kattankulathur  
 **Status:** DRAFT — Owner review pending (not owner-approved)
@@ -11,6 +11,7 @@
 |---|---|---|
 | 0.2 | 2026-10-23 | Two fields (Status and Depends on) replace hybrid statuses; proposed milestone tags and Related PRD requirements on every requirement; Targets still pending table; offline-scan direction recorded as resolving the functional offline decision (owner to confirm); guardian localization added to NFR-ACC-003; NFR-PER-002 marked provisional; new requirements NFR-REL-009 to 011, NFR-PER-005 to 007, NFR-PRI-007, NFR-SEC-009, NFR-OPS-001, NFR-OBS-005 and NFR-SCL-004; undecided architecture items and an acceptance-evidence template; Appendix A of candidate values (not requirements). |
 | 0.3 | 2026-10-24 | C1 reconciliation on pull request 3: NFR-SEC-001 and NFR-SEC-002 name the two authentication arrangements, the vendor account scope and the Super Admin role; NFR-PRI-001 states that the vendor view carries no student-level data; NFR-REL-009 adds notification durability criteria; new NFR-SEC-010 for the credential and account lifecycle. NFR-SEC-001 moves from Direction confirmed to SRM approval required because access to SRM SSO is unverified. |
+| 0.4 | 2026-12-15 | Role names brought to the 9 to 11 December 2026 decisions: the Supervisor and Food Head roles are removed, Super Admin is a scope inside Admin, the SOS goes to the Admin and Kitchen Staff, and the vendor sees only issues (no headcount). No threshold or target changed. |
 
 Requirements without an explicit acceptance-criteria list in the 0.1 draft keep their Verification line (and, for NFR-PER-001, its Measurement line) as their only criterion until the owner adds criteria: NFR-PER-001, NFR-PRI-001, NFR-PRI-005, NFR-PRI-006, NFR-OBS-001, NFR-OBS-003, NFR-OBS-004, NFR-ACC-002, NFR-ACC-004, NFR-SCL-001, NFR-SCL-002, NFR-SCL-003, NFR-TST-001, NFR-TST-002, NFR-TST-003, NFR-TST-004, NFR-DEP-002, NFR-DEP-003, NFR-DEP-004, NFR-DEP-005.
 ## Targets still pending
@@ -123,7 +124,7 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Milestone (proposed):** M2
 
-**Related PRD requirements:** [FR-SUP-001](PRD.md#fr-sup-001--the-supervisor-starts-the-meal-for-the-mess), [FR-SUP-002](PRD.md#fr-sup-002--the-supervisor-closes-the-meal), [FR-SUP-004](PRD.md#fr-sup-004--the-supervisor-follows-up-and-resolves-shortages), [FR-ATT-008](PRD.md#fr-att-008--scanning-is-open-only-while-the-meal-is-in-service), [FR-PASS-008](PRD.md#fr-pass-008--pass-desk-follows-the-meal-state)
+**Related PRD requirements:** [FR-SUP-001](PRD.md#fr-sup-001--kitchen-staff-start-the-meal-for-the-mess), [FR-SUP-002](PRD.md#fr-sup-002--kitchen-staff-close-the-meal-and-it-closes-by-itself), [FR-SUP-004](PRD.md#fr-sup-004--the-admin-follows-up-and-resolves-shortages), [FR-ATT-008](PRD.md#fr-att-008--scanning-is-open-only-while-the-meal-is-in-service), [FR-PASS-008](PRD.md#fr-pass-008--pass-desk-follows-the-meal-state)
 
 **Requirement:** Meal start and closure use one authoritative backend state, consistent across authorized staff roles.
 
@@ -142,7 +143,7 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Milestone (proposed):** M2
 
-**Related PRD requirements:** [FR-ATT-009](PRD.md#fr-att-009--live-entry-count-is-shown-as-recorded-entries-only), [FR-SUP-003](PRD.md#fr-sup-003--supervisor-home-follows-the-meal-state), [FR-SUP-007](PRD.md#fr-sup-007--supervisor-alerts-and-history-show-the-same-tasks-everywhere), [FR-KIT-002](PRD.md#fr-kit-002--during-the-meal-the-kitchen-sees-students-entered-only), [FR-KIT-016](PRD.md#fr-kit-016--pass-desk-food-shortages-reach-the-kitchen)
+**Related PRD requirements:** [FR-ATT-009](PRD.md#fr-att-009--live-entry-count-is-shown-as-recorded-entries-only), [FR-SUP-003](PRD.md#fr-sup-003--kitchen-home-follows-the-meal-state), [FR-SUP-007](PRD.md#fr-sup-007--shortage-and-waste-counts-are-the-same-everywhere), [FR-KIT-002](PRD.md#fr-kit-002--during-the-meal-the-kitchen-sees-students-entered-only), [FR-KIT-016](PRD.md#fr-kit-016--pass-desk-food-shortages-reach-the-kitchen)
 
 **Requirement:** Connected staff interfaces should reflect committed meal-state and operational changes within five seconds under normal pilot conditions.
 
@@ -151,7 +152,7 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 - Screens indicate stale or unavailable information when synchronization fails.
 - API operations enforce current server state regardless of client update delay.
 
-**Verification:** Time synchronized tests across Supervisor, Door Scanner, Pass Desk and Kitchen clients, including reconnect scenarios.
+**Verification:** Time synchronized tests across Admin, Door Scanner, Pass Desk and Kitchen clients, including reconnect scenarios.
 
 **Open:** The final percentile, test-network specification and maximum acceptable refresh delay require validation.
 
@@ -164,16 +165,19 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Related PRD requirements:** [FR-ATT-007](PRD.md#fr-att-007--an-offline-or-unverifiable-scan-is-never-shown-as-success), [FR-PASS-006](PRD.md#fr-pass-006--an-unverified-pass-check-is-never-shown-as-success)
 
-**Requirement:** The initial pilot must not accept an offline QR scan as a digitally verified meal entry.
+**Requirement:** An offline QR scan or last-4 entry is never shown as a recorded or verified meal entry until the server confirms it. It may be kept on the device as Pending, labelled "Not yet confirmed", and is sent to the server when the connection returns.
 
 **Acceptance criteria:**
-- The scanner explicitly displays that entry was not recorded.
-- The system never claims a pending offline entry is committed.
-- Restoring connectivity does not silently replay an unverified entry.
+- The scanner explicitly displays that an offline entry is saved on the device and not yet confirmed.
+- The system never claims a Pending entry is committed, and the live count and recorded lists exclude it.
+- A QR is checked on the device against the meal secret and the clock before it is saved as Pending; one that fails the check is rejected.
+- The app sends Pending entries automatically when the connection returns and offers a Send now button; a banner shows how many are waiting.
+- The device deletes an entry only after the server confirms that entry. Each entry has its own ID so a retry cannot count twice, and the server keeps one entry per student per meal.
+- An entry that matches no student, or several students, goes to the Admin review list.
 
-**Verification:** Offline and network-flapping tests.
+**Verification:** Offline and network-flapping tests, including a connection that drops during a send, a retry, and two scanners with the same student.
 
-**Decision note.** This records the owner's later direction that the pilot never accepts an offline scan as a verified entry. It resolves the functional decision on scanner offline behaviour (OPEN_DECISIONS R21, formerly P5): in the pilot an offline scan is never recorded and never shown as success. A future offline queue is deferred and is not part of the pilot. **The owner is asked to confirm this reading.**
+**Decision note.** Changed on 16 December 2026 by owner decision ([ADR-007](adr/ADR-007-offline-entry-and-c2-platform-choices.md)). It replaces the earlier pilot direction that an offline scan is never recorded and no queue exists (OPEN_DECISIONS R21, formerly P5). Still to settle by testing: the clock margin, which time counts for a late sync, and entries after the meal closed. The pilot accepts the known risk that a lost scanner phone exposes its meal secrets.
 
 ### NFR-REL-006 — Manual continuity and reconciliation
 **Status:** SRM approval required
@@ -242,9 +246,9 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Milestone (proposed):** M2
 
-**Related PRD requirements:** [FR-FB-004](PRD.md#fr-fb-004--an-sos-reaches-staff-and-the-admin-safety-case), [FR-ATT-012](PRD.md#fr-att-012--door-staff-can-claim-and-check-an-sos-but-not-close-it), [FR-KIT-017](PRD.md#fr-kit-017--the-kitchen-can-claim-and-check-an-sos), [FR-PASS-010](PRD.md#fr-pass-010--pass-desk-can-claim-and-check-an-sos), [FR-SUP-006](PRD.md#fr-sup-006--only-the-supervisor-closes-an-sos-case-in-the-staff-app), [FR-ADM-010](PRD.md#fr-adm-010--the-safety-case-follows-an-urgent-report-to-its-close)
+**Related PRD requirements:** [FR-FB-004](PRD.md#fr-fb-004--an-sos-reaches-staff-and-the-admin-safety-case), [FR-ATT-012](PRD.md#fr-att-012--door-staff-can-claim-and-check-an-sos-but-not-close-it), [FR-KIT-017](PRD.md#fr-kit-017--the-kitchen-can-claim-and-check-an-sos), [FR-PASS-010](PRD.md#fr-pass-010--pass-desk-can-claim-and-check-an-sos), [FR-SUP-006](PRD.md#fr-sup-006--only-the-admin-closes-an-sos-case), [FR-ADM-010](PRD.md#fr-adm-010--the-safety-case-follows-an-urgent-report-to-its-close)
 
-**Requirement:** An SOS reaches the Supervisor and the relevant staff within a defined delivery time; a failed push does not lose the SOS; an unacknowledged SOS escalates to a second authorized person; the SOS state (active, claimed, checked, closed) is authoritative on the server.
+**Requirement:** An SOS reaches the Admin and Kitchen Staff, and the other relevant staff, within a defined delivery time; a failed push does not lose the SOS; an unacknowledged SOS escalates to a second authorized person; the SOS state (active, claimed, checked, closed) is authoritative on the server.
 
 **Acceptance criteria:**
 - The delivery-time target is pending (Appendix A lists a candidate for discussion only).
@@ -283,7 +287,7 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Related PRD requirements:** [FR-ATT-007](PRD.md#fr-att-007--an-offline-or-unverifiable-scan-is-never-shown-as-success), [FR-PASS-006](PRD.md#fr-pass-006--an-unverified-pass-check-is-never-shown-as-success), [FR-OUT-016](PRD.md#fr-out-016--the-gate-checks-the-pass-and-window)
 
-**Requirement:** Because offline scans are not accepted, a site survey of Wi-Fi and mobile coverage at the Door, Pass Desk, kitchen and supervisor positions (and the Gate for outings) must be completed and recorded before the pilot, with a minimum acceptable signal defined by the owner.
+**Requirement:** Because offline entries stay Pending until the server confirms them, a site survey of Wi-Fi and mobile coverage at the Door, Pass Desk and kitchen positions (and the Gate for outings) must be completed and recorded before the pilot, with a minimum acceptable signal defined by the owner.
 
 **Acceptance criteria:**
 - A recorded survey exists for each listed position.
@@ -339,7 +343,7 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Milestone (proposed):** M1
 
-**Related PRD requirements:** [FR-ATT-007](PRD.md#fr-att-007--an-offline-or-unverifiable-scan-is-never-shown-as-success), [FR-PASS-006](PRD.md#fr-pass-006--an-unverified-pass-check-is-never-shown-as-success), [FR-KIT-010](PRD.md#fr-kit-010--a-saved-report-is-recorded-with-no-approval-loop), [FR-SUP-002](PRD.md#fr-sup-002--the-supervisor-closes-the-meal)
+**Related PRD requirements:** [FR-ATT-007](PRD.md#fr-att-007--an-offline-or-unverifiable-scan-is-never-shown-as-success), [FR-PASS-006](PRD.md#fr-pass-006--an-unverified-pass-check-is-never-shown-as-success), [FR-KIT-010](PRD.md#fr-kit-010--a-saved-report-is-recorded-with-no-approval-loop), [FR-SUP-002](PRD.md#fr-sup-002--kitchen-staff-close-the-meal-and-it-closes-by-itself)
 
 **Requirement:** Long-running or unavailable services must not leave staff interfaces indefinitely blocked.
 
@@ -435,7 +439,7 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Related PRD requirements:** [FR-STU-001](PRD.md#fr-stu-001--students-sign-in-with-their-srm-identity), [FR-ID-001](PRD.md#fr-id-001--students-and-super-admins-sign-in-through-srm-sso), [FR-ID-002](PRD.md#fr-id-002--other-internal-users-have-individual-mealloop-managed-accounts), [FR-ATT-013](PRD.md#fr-att-013--prototype-staff-entry-uses-a-shared-role-password), [FR-ATT-015](PRD.md#fr-att-015--production-staff-authentication-and-authorization)
 
-**Requirement:** There are two authentication arrangements. Students and Super Admins are intended to authenticate through SRM SSO; SRM SSO feasibility is unverified and no endpoint, protocol or fallback is assumed or approved. All other internal users (Food Head / Admin, Supervisor, Kitchen Staff, Door Scanner Staff, Pass Desk Staff, Warden, Gate Security and Vendor) authenticate with individual MealLoop-managed accounts using email and password. Production actions must be attributable to the individual user.
+**Requirement:** There are two authentication arrangements. Students and Admin accounts with the Super Admin scope are intended to authenticate through SRM SSO; SRM SSO feasibility is unverified and no endpoint, protocol or fallback is assumed or approved. All other internal users (Admin, Kitchen Staff, Door Scanner Staff, Pass Desk Staff, Warden, Gate Security and Vendor) authenticate with individual MealLoop-managed accounts using email and password. Production actions must be attributable to the individual user.
 
 **Acceptance criteria:**
 - Staff sessions identify the actor and authorized role.
@@ -444,7 +448,7 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 - Staff role selection does not grant permissions by itself.
 - A vendor account is a MealLoop-managed account with a restricted scope, not an external API client.
 - No fallback identity scheme is used for real users until the owner and SRM approve it.
-- Super Admin is a separate role from Food Head / Admin.
+- Super Admin is a scope inside Admin (More, People and access), not a separate app role (9 December 2026); an Admin account without it cannot perform Super Admin actions.
 
 **Verification:** Authentication tests, disabled-account tests, impersonation attempts and staff handover tests.
 
@@ -455,9 +459,9 @@ Each requirement lists the functional requirements in [`PRD.md`](PRD.md) it rela
 
 **Milestone (proposed):** M2
 
-**Related PRD requirements:** [FR-ATT-015](PRD.md#fr-att-015--production-staff-authentication-and-authorization), [FR-ADM-015](PRD.md#fr-adm-015--staff-access-is-managed-by-admin), [FR-OUT-013](PRD.md#fr-out-013--the-warden-decides-on-guardian-approved-requests), [FR-VEN-005](PRD.md#fr-ven-005--the-vendor-account-is-restricted-to-the-approved-headcount), [FR-ID-003](PRD.md#fr-id-003--super-admin-manages-accounts-and-roles), [FR-ID-005](PRD.md#fr-id-005--food-head--admin-does-not-have-super-admin-privileges)
+**Related PRD requirements:** [FR-ATT-015](PRD.md#fr-att-015--production-staff-authentication-and-authorization), [FR-ADM-015](PRD.md#fr-adm-015--staff-access-is-managed-by-admin), [FR-OUT-013](PRD.md#fr-out-013--the-warden-decides-on-guardian-approved-requests), [FR-VEN-005](PRD.md#fr-ven-005--the-vendor-account-is-restricted-to-issues-the-admin-sends), [FR-ID-003](PRD.md#fr-id-003--super-admin-manages-accounts-and-roles), [FR-ID-005](PRD.md#fr-id-005--only-an-admin-account-with-the-super-admin-scope-manages-accounts)
 
-**Requirement:** Every protected backend operation must validate identity, action permission, resource ownership and applicable mess/block scope. Roles and mess assignments are scoped: the vendor account sees only the approved headcount for its explicitly assigned mess, and Food Head / Admin cannot perform Super Admin actions.
+**Requirement:** Every protected backend operation must validate identity, action permission, resource ownership and applicable mess/block scope. Roles and mess assignments are scoped: the vendor account sees only the issues the Admin sends for its explicitly assigned mess and never the headcount, and an Admin account without the Super Admin scope cannot perform Super Admin actions.
 
 **Acceptance criteria:**
 - Staff cannot operate on another mess without explicit authorization.
@@ -635,7 +639,7 @@ Includes headcount approvals, meal lifecycle changes, attendance corrections, wa
 
 **Milestone (proposed):** M3
 
-**Related PRD requirements:** [FR-FB-013](PRD.md#fr-fb-013--feedback-is-aggregate-and-never-shows-names-to-staff), [FR-ADM-017](PRD.md#fr-adm-017--admin-analytics-never-include-private-trackers), [FR-OUT-030](PRD.md#fr-out-030--students-can-see-their-outing-eligibility-and-request-a-correction), [FR-VEN-002](PRD.md#fr-ven-002--the-vendor-sees-the-approved-headcount-for-its-assigned-mess-and-authorized-updates), [FR-VEN-005](PRD.md#fr-ven-005--the-vendor-account-is-restricted-to-the-approved-headcount)
+**Related PRD requirements:** [FR-FB-013](PRD.md#fr-fb-013--feedback-is-aggregate-and-never-shows-names-to-staff), [FR-ADM-017](PRD.md#fr-adm-017--admin-analytics-never-include-private-trackers), [FR-OUT-030](PRD.md#fr-out-030--students-can-see-their-outing-eligibility-and-request-a-correction), [FR-VEN-002](PRD.md#fr-ven-002--the-vendor-sees-the-issues-the-admin-sends), [FR-VEN-005](PRD.md#fr-ven-005--the-vendor-account-is-restricted-to-issues-the-admin-sends)
 
 **Requirement:** Each role and subsystem receives only the personal information necessary for its authorized function. The vendor view carries no student-level data.
 
@@ -650,7 +654,7 @@ Includes headcount approvals, meal lifecycle changes, attendance corrections, wa
 
 **Related PRD requirements:** [FR-CRD-005](PRD.md#fr-crd-005--class-schedules-and-behavioural-patterns-only-if-validated), [FR-AI-004](PRD.md#fr-ai-004--only-features-available-at-the-prediction-time-are-used), [FR-AI-005](PRD.md#fr-ai-005--forecast-signals-are-evaluated-not-assumed-useful)
 
-**Requirement:** Forecasting may use restricted pseudonymous student-level history where authorized and validated, while normal kitchen and supervisor views present aggregate operational predictions.
+**Requirement:** Forecasting may use restricted pseudonymous student-level history where authorized and validated, while normal kitchen and Admin views present aggregate operational predictions.
 
 **Acceptance criteria:**
 - Routine operational dashboards do not expose individual prediction histories.
@@ -782,7 +786,7 @@ Includes headcount approvals, meal lifecycle changes, attendance corrections, wa
 
 **Milestone (proposed):** M3
 
-**Related PRD requirements:** [FR-HC-007](PRD.md#fr-hc-007--admin-sees-the-vendor-reply-status), [FR-RWD-006](PRD.md#fr-rwd-006--scanner-failures-have-a-correction-process)
+**Related PRD requirements:** [FR-HC-007](PRD.md#fr-hc-007--admin-sees-whether-the-kitchen-has-seen-the-sent-headcount), [FR-RWD-006](PRD.md#fr-rwd-006--scanner-failures-have-a-correction-process)
 
 **Requirement:** Operators can detect abnormal scan failures, backend unavailability, unsuccessful headcount delivery, notification problems and pending reconciliation.
 
@@ -856,7 +860,7 @@ Includes headcount approvals, meal lifecycle changes, attendance corrections, wa
 - VoiceOver conveys actionable control names and relevant states.
 - Critical functions do not rely on colour alone.
 
-**Verification:** Accessibility audits on student, scanner, kitchen, supervisor and approval workflows.
+**Verification:** Accessibility audits on student, scanner, kitchen, Admin and approval workflows.
 
 ### NFR-ACC-002 — Readability and touch targets
 **Status:** Provisional target
@@ -990,7 +994,7 @@ Includes headcount approvals, meal lifecycle changes, attendance corrections, wa
 
 **Milestone (proposed):** M2
 
-**Related PRD requirements:** [FR-ATT-005](PRD.md#fr-att-005--a-student-is-recorded-at-most-once-per-meal), [FR-ATT-007](PRD.md#fr-att-007--an-offline-or-unverifiable-scan-is-never-shown-as-success), [FR-MEAL-003](PRD.md#fr-meal-003--responses-can-be-changed-until-two-hours-before-the-meal), [FR-KIT-011](PRD.md#fr-kit-011--a-recorded-report-can-be-edited-for-six-hours), [FR-HC-004](PRD.md#fr-hc-004--admin-approves-or-adjusts-the-headcount-with-a-reason), [FR-SUP-002](PRD.md#fr-sup-002--the-supervisor-closes-the-meal), [FR-OUT-002](PRD.md#fr-out-002--the-outing-sequence-is-fixed), [FR-OUT-017](PRD.md#fr-out-017--exit-and-return-are-separate-gate-events)
+**Related PRD requirements:** [FR-ATT-005](PRD.md#fr-att-005--a-student-is-recorded-at-most-once-per-meal), [FR-ATT-007](PRD.md#fr-att-007--an-offline-or-unverifiable-scan-is-never-shown-as-success), [FR-MEAL-003](PRD.md#fr-meal-003--responses-can-be-changed-until-two-hours-before-the-meal), [FR-KIT-011](PRD.md#fr-kit-011--a-recorded-report-can-be-edited-for-six-hours), [FR-HC-004](PRD.md#fr-hc-004--admin-approves-or-adjusts-the-headcount-with-a-reason), [FR-SUP-002](PRD.md#fr-sup-002--kitchen-staff-close-the-meal-and-it-closes-by-itself), [FR-OUT-002](PRD.md#fr-out-002--the-outing-sequence-is-fixed), [FR-OUT-017](PRD.md#fr-out-017--exit-and-return-are-separate-gate-events)
 
 **Requirement:** Critical operations must have automated tests before they are treated as complete.
 
@@ -1171,7 +1175,7 @@ These are suggested starting points for discussion only. They are not approved, 
 | Availability | about 99% during meal-service windows, best effort outside them | [NFR-PER-004](#nfr-per-004--outage-recovery-objectives) |
 | RPO (acceptable data loss) | about 15 minutes | [NFR-PER-004](#nfr-per-004--outage-recovery-objectives) |
 | RTO (time to recover) | about 1 hour, because a manual fallback exists | [NFR-PER-004](#nfr-per-004--outage-recovery-objectives) |
-| SOS delivery to the Supervisor | about 10 seconds, with a fallback | [NFR-REL-009](#nfr-rel-009--sos-delivery-and-fallback) |
+| SOS delivery to the Admin and Kitchen Staff | about 10 seconds, with a fallback | [NFR-REL-009](#nfr-rel-009--sos-delivery-and-fallback) |
 | Door throughput | to be set from the rehearsal in NFR-PER-007 | [NFR-PER-007](#nfr-per-007--door-throughput-rehearsal) |
 
 **Document status remains DRAFT, owner review pending, until explicit owner review and approval.**

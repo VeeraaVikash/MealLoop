@@ -1,5 +1,5 @@
 
-MealLoop is an iOS-first dining and student-engagement platform for SRM hostel messes (first pilot: Meenakshi Girls' Mess). The November deliverable is an **interactive iOS prototype**, not a live backend: do not describe it as a working system unless the Spring Boot backend is integrated and verified. The app is native SwiftUI first (one iOS app for all 11 roles); a Spring Boot and PostgreSQL backend and an Android client follow later (`docs/adr/ADR-003-approved-platform-backend-security.md`, `docs/adr/ADR-005-frontend-decisions-and-authentication-revision.md`).
+MealLoop is an iOS-first dining and student-engagement platform for SRM hostel messes (first pilot: Meenakshi Girls' Mess). The current deliverable is an **interactive iOS prototype**, not a live backend: do not describe it as a working system unless the Spring Boot backend is integrated and verified. The app is native SwiftUI first (one iOS app for **nine roles**: Student, Admin including Super Admin, Kitchen Staff, Door Scanner, Pass Desk, Vendor, Guardian, Warden, Gate Security; the Supervisor and Food Head were removed on 9 and 11 December 2026, see `docs/adr/ADR-006-december-2026-decisions.md`); a Spring Boot and PostgreSQL backend and an Android client follow later (`docs/adr/ADR-003-approved-platform-backend-security.md`, `docs/adr/ADR-005-frontend-decisions-and-authentication-revision.md`). The current plan and what is built where are in `docs/PLAN.md`; the `ios/` code in this repository is the earlier prototype and predates the December redesign (built in the separate repository `MealLoop-mess`).
 
 These rules apply to every session. If a task prompt conflicts with them, stop and ask. When documents conflict, the newest explicit owner decision wins; report the conflict instead of silently choosing.
 
@@ -31,7 +31,7 @@ Path-scoped rules load only when matching files are touched, so the invariants b
 
 ## Product rules that must not be broken
 - Missing data is never shown as zero. Forecast, approved headcount, sent-to-vendor headcount, actual entries and final entries are separate values. An entry QR proves entry, not that food was served.
-- An offline or unverified scan or action is never recorded or shown as recorded or successful. A prototype result is never presented as confirmed by a live server.
+- An unverified scan or action is never recorded or shown as recorded or successful. An offline scan may be kept on the device as Pending, labelled "not yet confirmed", and becomes recorded only after the server confirms it (owner decision, 16 December 2026: [ADR-007](docs/adr/ADR-007-offline-entry-and-c2-platform-choices.md)). A prototype result is never presented as confirmed by a live server.
 - No hardcoded demo or sample data inside views. Demo data stays isolated from production configurations and is always labelled in code and documentation.
 - Outing sequence: student request, guardian decision, warden decision, signed pass, gate exit, gate return. No timeout approves anything.
 - The shared four-digit staff role password is a prototype interaction only, never production authentication.

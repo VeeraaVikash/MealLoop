@@ -4,6 +4,8 @@
 - **Scope:** MealLoop's SwiftUI frontend structure, contract workflow, and authentication mechanism. This record does not claim the code, OpenAPI document, or diagrams have been updated or tested.
 - **Prior record:** [ADR-003](ADR-003-approved-platform-backend-security.md) stays authoritative for platform/backend, eleven roles, Spring Security, and role/resource/scope authorization **except** its JWT access-token and refresh-token selections A9–A12, which this newer owner decision supersedes.
 
+> **Update (15 December 2026):** the accepted choices FE-1 to FE-6 stand. The role count in FE-1 (11 roles) is superseded by [ADR-006](ADR-006-december-2026-decisions.md) (nine roles). FE-7 and FE-8 are still undecided.
+
 ## Approved frontend decisions
 
 | ID | Area | Owner-approved decision |
@@ -69,7 +71,7 @@ These prerequisites are gates for safe **parallel implementation**; they are not
 ## Evidence / linked draft records
 
 - [Frontend readiness, 1 Nov baseline](../architecture/FRONTEND_READINESS.md).
-- [Proposed repository structure and rules](../REPOSITORY_STRUCTURE.md).
+- Proposed repository structure and rules.
 - [Backend OpenAPI 0.1.0 draft](../backend/openapi.yaml).
 - [ADR-004: earlier open auth/session and delivery options](ADR-004-authentication-session-and-delivery-options.md).
 - `ios/MealLoop/Data/Repositories/Repositories.swift`: currently includes legacy role-password `AuthRepository` and incomplete cross-role stubs.

@@ -1,7 +1,6 @@
 # Supervisor
 
-Part 4c. Reference pack: `design/reference/supervisor_2026-10/` (S00–S19) and the 45 exports in
-`design/audit/export_supervisor/`. Verification and the reference table: `docs/verification/supervisor/REPORT.md`.
+**The Supervisor role was removed on 9 December 2026.** Kitchen Staff start and close the meal; the Admin resolves shortages and closes SOS cases (`docs/adr/ADR-006-december-2026-decisions.md`). This folder is the earlier prototype and goes away when the redesign lands. Its reference pack and reports are in git history at 44da52f.
 
 Tabs Home, Alerts, Me (`SupervisorRootView`). Meal history opens from Me only.
 

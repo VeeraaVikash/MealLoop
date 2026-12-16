@@ -2,6 +2,8 @@
 
 - Status: **Proposed.** Nothing in this ADR is approved by the owner. "Recommended" means the assistant's recommendation, not the owner's choice. The approved baseline is in [ADR-003](ADR-003-approved-platform-backend-security.md).
 
+> **Update (15 December 2026):** still Proposed and not approved. Role names in the options (Supervisor, Food Head, Super Admin) predate [ADR-006](ADR-006-december-2026-decisions.md); read them with the nine-role list there. Whether the Super Admin scope needs a separate sign-in is open.
+
 ## Context
 
 ADR-003 approves signed RS256 JWT access tokens with a 15-minute lifetime, rotating opaque refresh tokens, Spring Security and RBAC plus resource or scope authorization. It does not decide how refresh sessions are stored or limited, how credentials are protected, how clients store tokens, or how live data and notifications are delivered. Those choices need security and architecture review before they are frozen.

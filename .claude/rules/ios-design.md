@@ -6,10 +6,10 @@ paths:
 
 # iOS design fidelity and components
 
-Scope: SwiftUI screens, shared components and tokens. Architecture is in `ios-architecture.md`; build and Definition of Done are in `quality-and-testing.md`. The design language below was verified in `design/audit/design_intent.md`, `design/audit/prototype_contract.md` and the packs under `design/reference/`.
+Scope: SwiftUI screens, shared components and tokens. Architecture is in `ios-architecture.md`; build and Definition of Done are in `quality-and-testing.md`. The design language below was verified in `docs/design/design_intent.md`, `docs/design/prototype_contract.md` (both written in October and November 2026) and the December pack in `design/reference/final_pack_2026-12/`, which is newer and wins where they differ. Frame images are not kept in this repository: use Figma (page "16 Redesign 9 Dec") or the design pack zip.
 
 ## Workflow for every screen
-1. **Identify the exact active screen and state.** Find it in `docs/SCREEN_INVENTORY.md` (Status must be Active; Needs review and Archived are not requirements) and in the latest pack under `design/reference/` (read the pack's `README.md` and `data/*_spec.md`). Name the reference image in your report. Screens marked "Needs design (not in Figma)" have no reference: stop and ask.
+1. **Identify the exact active screen and state.** Find the role and page in `docs/SCREEN_INVENTORY.md` and read that folder's `README.md` in `design/reference/final_pack_2026-12/` (workflow, frames, rules, open decisions; the older Door Scanner, Kitchen and outings specs are in its `specs/` folder). Name the reference frame (file name) in your report. A screen the pack lists as not drawn, or an item waiting in `docs/OPEN_DECISIONS.md`, has no reference: stop and ask.
 2. **Inspect tokens and existing components** (below) before writing any view.
 3. **Implement in SwiftUI**, with all visible wording in the feature's `<Feature>Copy` enum and all values coming from a view model.
 4. **Run it in the simulator, capture a screenshot and compare it with the reference image.** Fix visible differences (layout, spacing, copy, colour, state) before calling it done.
@@ -26,10 +26,9 @@ xcrun simctl io booted screenshot /path/screen.png
 Then open both images and compare. These `simctl` subcommands and the bundle identifier (`in.mealloop.app`, a placeholder in `ios/MealLoop.xcodeproj`) were not run when this file was written (the authoring session had no macOS). Confirm with `xcrun simctl help` on first use and correct this file if one differs.
 
 ## Reference images and scale
-- The pack images under `design/reference/*/images/` are 640 x 1304 px: a 320 x 652 pt sketch shown at 2x whose screen is **292 pt wide**. Multiply every size read from them by **1.346** to get the 393 pt design (pack READMEs, for example `design/reference/kitchen_2026-10/README.md`).
-- Images under `design/audit/export*/` are 2x of the 393 pt design (for example `design/audit/export/a01_today_now.png` is 786 x 1704 px).
+- The December pack frames are 393 x 852 pt SVG with 2x PNG previews (786 x 1704 px); they use stand-in fonts and sample data. The older October packs were 640 x 1304 px sketches whose screen is 292 pt wide (multiply by 1.346); those packs were removed from the working tree in December 2026 and are in git history at `44da52f`.
 - `MLSize.designWidth` is 393; `OrbitBackground` already scales by it.
-- `design/tokens.json` is from the first design system and is out of date. Never take values from it.
+- `design/tokens.json` was removed (it was out of date). Take values only from `ios/MealLoop/DesignSystem/Tokens/` and the December pack.
 
 ## Design language (verified)
 - Canvas is the flat warm `MLColor.canvas` with the faint dot texture and the Orbit backdrop (`OrbitBackground`) on every screen. Exceptions are in the pack spec (for example the full-lime result screens, and the dark recording screens).
@@ -37,7 +36,7 @@ Then open both images and compare. These `simctl` subcommands and the bundle ide
 - **One primary action per screen.** Staff primary buttons are `MLSize.staffButton` (56 pt); every tap target is at least `MLSize.hit` (44 pt).
 - On the staff screens, status is a small dot plus plain text, not a pill (`StatusText`). Status is never shown by colour alone: add an icon, a shape or a word (`prototype_contract.md`).
 - Monospaced type only for numbers, times, IDs, codes and units. Body text is never below 12 pt (`MLType.meta`).
-- Drill-in screens have the one standard Back control, a 44 pt round control with the system chevron, top-left; tab roots have none. Sheets have a grab handle and a Close (×). Read the exact rule in `design/audit/design_intent.md` (BackButton).
+- Drill-in screens have the one standard Back control, a 44 pt round control with the system chevron, top-left; tab roots have none. Sheets have a grab handle and a Close (×). Read the exact rule in `docs/design/design_intent.md` (BackButton).
 - Handle loading (skeleton), empty, error with retry, offline and stale states deliberately with the shared state views and `AsyncContentView`.
 - Staff navigation is Home, Alerts and Me. Do not add a fourth tab.
 

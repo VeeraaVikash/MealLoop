@@ -1,12 +1,12 @@
 # MealLoop iOS
 
 SwiftUI app, minimum iOS 17, one app target (`MealLoop`) and one unit-test target (`MealLoopTests`). Structure and
-rules: [`docs/REPOSITORY_STRUCTURE.md`](../docs/REPOSITORY_STRUCTURE.md). This file is the one place for setup.
+rules: `docs/REPOSITORY_STRUCTURE.md`. This file is the one place for setup.
 
 > **Verified on 2026-11-11** (Xcode 27.2 27B52, iPhone 18 Pro Max and iPhone SE simulators, iOS 27.2): Debug tests
 > 821 passed, Review tests 821 passed, Release build succeeds. Walkthrough and evidence:
-> [`docs/verification/review/PROGRESS.md`](../docs/verification/review/PROGRESS.md) and
-> [`AUDIT.md`](../docs/verification/review/AUDIT.md).
+> The recorded reports behind this line were removed from the working tree in December 2026 and are in git history
+> (commit `44da52f`, `docs/verification/review/`). This is the earlier prototype: it predates the December redesign.
 
 ## Get the code
 
@@ -33,7 +33,8 @@ git checkout main
    All data is in memory and resets on every launch.
 3. **Getting started:** the four-page walkthrough (first launch on a phone), then one **Sign in** for every account,
    with **Register** for students. Register checks the seeded student directory and asks **Is this you?** before it
-   creates the account. Accounts are in [`docs/PRESENTER_ACCOUNTS.md`](../docs/PRESENTER_ACCOUNTS.md).
+   creates the account. The demo accounts are listed in `docs/PRESENTER.md` of the MealLoop-mess repository; the
+   presenter documents were removed from this repository.
 4. **Demo states.** The small **Demo** chip on Welcome (and on the Guardian page), or the **Demo states** row in Me, You
    or More, opens a sheet:
    - **Getting started** signs out and opens the walkthrough, Sign in or Register, including a directory lookup

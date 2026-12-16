@@ -3,6 +3,8 @@
 - Status: Proposed (2026-10-23)
 - Branch: `feature/swiftui-foundation`
 
+> **Update (15 December 2026):** the architecture stands. The layer rules in `ios/` and `.claude/rules/ios-architecture.md` are unchanged. The role list in this record is superseded by [ADR-006](ADR-006-december-2026-decisions.md) (nine roles; no Supervisor or Food Head). The redesign frontend is built in the separate repository `MealLoop-mess`; this repository's `ios/` is the earlier prototype.
+
 ## Context
 
 Four developers, most of them learning SwiftUI, must build many screens in parallel: 420 active exported screens and states (`docs/SCREEN_INVENTORY.md`), with the first target on 10 November 2026. The backend does not exist yet, and the app must not fake success when it does not. Android will follow later from the same contracts. The repository documents no minimum iOS version.
