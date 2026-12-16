@@ -330,15 +330,70 @@ Rules the diagram stands for: no module writes another module's tables or import
 - Contention and response targets against NFR-REL-004 and NFR-PER-001/002.
 - Where Feedback, Community and Rewards live (own module or inside `mess-ops`). Not decided.
 
-## C4 — Code level (selective, later)
+## C4 — Code level (DRAFT, selective)
 
-Only diagram selected implementation areas when code-level complexity warrants it. Initial candidates:
-- `RecordMealEntry` command handler + repository + idempotency/uniqueness tests.
-- Meal state machine and server-time cutoff policy.
-- Outing approval state machine and gate pass verifier.
-- Authorization policy interfaces and evidence access controller.
+> **UNREVIEWED DRAFT.** C4 is drawn only for the four areas below, where the rules are strict enough that the shape matters. No class names are fixed and no code exists. It uses only rules already in the PRD, the NFR and the December pack; anything not decided is marked OPEN.
 
-Do **not** create exhaustive class diagrams from Figma screens or lock class names before component contracts and ADRs are reviewed.
+### 1. Record a meal entry (`dining-core`)
+
+An entry QR proves entry, not that food was served.
+
+```mermaid
+flowchart LR
+  req["POST entry\nstaff, meal, student code, idempotency key"] --> auth["Check staff identity, permission and assigned mess"]
+  auth --> state["Read meal state from mess-ops (interface)"]
+  state --> proof["Check QR or identity proof"]
+  proof --> tx{"One database transaction"}
+  tx -->|"new"| save["Save entry and audit event\nunique key (meal, student)"]
+  tx -->|"already entered"| dup["Return the existing entry, not a second count"]
+  save --> out["Write EntryRecorded to the outbox"]
+  out --> ok["Respond Recorded"]
+```
+
+- Only a committed response can show **Recorded**. A timeout needs an idempotent status check before any retry and is never assumed to have failed or succeeded.
+- Two scanners and a replay cannot count twice: the unique key decides, not the client.
+- **OPEN:** what happens to a scan made with no connection. Today it is never recorded or shown as recorded; durable pending scans with later reconciliation is option B in the offline scan policy ([`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md)).
+- **OPEN:** whether a scan that arrives after the meal has closed is refused or accepted as a late entry.
+
+### 2. Meal lifecycle state machine (`mess-ops`, proposed)
+
+```mermaid
+stateDiagram-v2
+  [*] --> Scheduled
+  Scheduled --> Started: Kitchen Staff start now, or the timer at the set time
+  Started --> Closed: Kitchen Staff close, or the timer 1 h 30 after the meal ends
+  Closed --> Started: Kitchen Staff reopen
+```
+
+- Every change records who or what made it (a Kitchen Staff member or the timer) and when. The clock that decides the timer is the server's, never the device's.
+- The reopen path follows the Kitchen Home frames of the December pack; its limits (how long, who is told) are not written down in the pack and stay OPEN.
+
+### 3. Outing approval and gate pass
+
+Fixed order from the product rules: student request, guardian decision, warden decision, signed pass, gate exit, gate return. No timeout approves anything.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Requested
+  Requested --> GuardianAccepted: guardian Accept
+  Requested --> Rejected: guardian Reject
+  GuardianAccepted --> WardenApproved: warden decision
+  GuardianAccepted --> Rejected: warden decision
+  WardenApproved --> PassSigned: signed pass issued
+  PassSigned --> Exited: gate exit
+  Exited --> Returned: gate return
+```
+
+- The guardian video check starts only after Accept; the warden is always the second approver.
+- **OPEN:** the pass token and its signing design (deferred), what happens when a pass expires unused, and the outcomes for a late return.
+
+### 4. Authorization and evidence access
+
+- One policy interface decides every command: who is acting, in which role and scope (mess, block), on which resource. Modules call it; none re-implement it.
+- Evidence (guardian video and other sensitive files) is reached only through a backend-authorized request, never a direct storage link.
+- **OPEN:** retention, deletion and the storage provider and region.
+
+Do not draw exhaustive class diagrams from Figma screens or lock class names before the component contracts and ADRs are reviewed.
 
 ## ADR and contract gates
 
