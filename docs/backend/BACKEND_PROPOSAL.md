@@ -10,8 +10,8 @@ One Spring Boot application (Java) with one PostgreSQL database. It is split int
 
 | Module | Owns (tables only this module writes) | Talks to others by |
 |---|---|---|
-| `dining-core` | messes, meals, menus and dishes, intentions, headcounts (forecast, sent, adjustments with reason and history), vendor replies, entries, entered-without-voting, special passes | Publishes events: `MealStarted`, `MealClosed`, `EntryRecorded`, `HeadcountSent` |
-| `mess-ops` | meal state transitions (start, close), shortages, waste reports (per-dish leftovers, plate waste), SOS cases (claims, checks, closing), staff role passwords and device lockouts | Reads dining-core through its Java interface, never its tables. Publishes `ShortageReported`, `WasteRecorded`, `SOSRaised` |
+| `dining-core` | messes, meals, menus and dishes, intentions, headcounts (forecast, sent, adjustments with reason and history), vendor replies, entries, entered-without-voting, special passes | Reads meal state from `mess-ops`. Publishes events: `EntryRecorded`, `HeadcountSent` |
+| `mess-ops` | the meal lifecycle state machine (start, close, reopen, and the timer: starts at the set time, closes 1 h 30 after the meal ends), shortages, waste reports (per-dish leftovers, plate waste), SOS cases (claims, checks, closing), staff role passwords and device lockouts | Reads dining-core through its Java interface, never its tables. Publishes `MealStarted`, `MealClosed`, `ShortageReported`, `WasteRecorded`, `SOSRaised`. Proposed 16 Dec 2026, owner to confirm (see C3 in the C4 document) |
 | `outings` | outing requests and their state machine, guardian evidence references, warden decisions, gate exit and return events | Publishes `GateExit`, `GateReturn`. Dining reads confirmed exits only |
 | `notifications` | the transactional outbox, delivery attempts, push tokens | Consumes events from the outbox; retries until delivered or marked failed |
 | `intelligence` *(later, optional)* | nothing in the core database | A separate Python service that reads exported, verified data and returns advisory suggestions. Core endpoints never call it synchronously |
