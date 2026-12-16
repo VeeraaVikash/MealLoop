@@ -1,6 +1,6 @@
 # MealLoop — C4 Architecture
 
-**Version:** 0.5 · **Date:** 2026-12-16 · **Overall status:** the owner decided the open C2, C3 and C4 choices on 16 December 2026 ([ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md), [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)). C1 is owner approved. The C2, C3 and C4 drawings await the owner's review. Nothing is implemented, and none of this is SRM approval.
+**Version:** 0.5 · **Date:** 2026-12-16 · **Overall status:** the owner decided the open C2, C3 and C4 choices on 16 December 2026 ([ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md), [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)). C1 is owner approved, and the owner reviewed and confirmed the C2, C3 and C4 drawings on 16 December 2026. Nothing is implemented, and none of this is SRM approval.
 
 **Eraser copies (team "Veeraa's Team"):** [C1 December](https://app.eraser.io/workspace/dtLAj6uiBc7Gl2OndSW2?diagram=pN7RWNJM0bnJoKSJJqTa&layout=canvas) · [C2 containers](https://app.eraser.io/workspace/A7dLyPUjOuDdG6aRu2xz?diagram=u6EJ0pgPcO_Q9dvJHvTe&layout=canvas) · [C3 components](https://app.eraser.io/workspace/A7dLyPUjOuDdG6aRu2xz?diagram=t5mMwCz_uvfyrT6xHor4&layout=canvas) · [C4 offline entry](https://app.eraser.io/workspace/A7dLyPUjOuDdG6aRu2xz?diagram=wqHW2CtKRRF50YlIgbs8&layout=canvas) · [C4 meal lifecycle](https://app.eraser.io/workspace/A7dLyPUjOuDdG6aRu2xz?diagram=vkfrnV74MWiR94nCBo0I&layout=canvas) · [C4 outing pass](https://app.eraser.io/workspace/A7dLyPUjOuDdG6aRu2xz?diagram=ba3GMLws-Snh6Wr0TPjU&layout=canvas). The C1 October diagram in the C1 Eraser file is the earlier approved version.
 
@@ -10,9 +10,9 @@
 | Document control | Status |
 |---|---|
 | **C1 — System Context** | **OWNER APPROVED — 24 October 2026** (see [C1 owner approval](#c1-owner-approval)) |
-| **C2 — Container** | DECIDED: platform, backend, security and the 16 December choices are owner decisions ([ADR-003](../adr/ADR-003-approved-platform-backend-security.md), [ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md), [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)); the container diagram is drawn for the owner's review |
-| **C3 — Component** | DECIDED 16 December 2026; drawing awaiting review |
-| **C4 — Code** | DECIDED for four areas 16 December 2026; drawings awaiting review |
+| **C2 — Container** | DECIDED: platform, backend, security and the 16 December choices are owner decisions ([ADR-003](../adr/ADR-003-approved-platform-backend-security.md), [ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md), [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)); the container diagram is owner-reviewed (16 December 2026) |
+| **C3 — Component** | DECIDED and reviewed 16 December 2026 |
+| **C4 — Code** | DECIDED and reviewed for four areas, 16 December 2026 |
 | **Overall architecture** | STILL UNDER REVIEW |
 
 > This is an architecture proposal informed by [PRD v0.3](../PRD.md) and [NFR v0.3](../NFR.md). Both are still review drafts under owner review and are not owner-approved. Do not present proposed infrastructure or external integrations as deployed, confirmed, or institutionally authorized. The existing [ADR-002](../adr/ADR-002-backend-shape.md), [backend proposal](../backend/BACKEND_PROPOSAL.md), and [first-slice OpenAPI](../backend/openapi.yaml) remain proposals, not decisions approved by this document.
@@ -22,9 +22,9 @@
 | Level | Question answered | Status in this draft |
 |---|---|---|
 | **C1 — System Context** | Who uses MealLoop, and what systems does it interact with? | **Owner approved — 24 October 2026** ([record](#c1-owner-approval)) |
-| **C2 — Container** | Which independently deployable applications and data stores form MealLoop? | **Choices decided (ADR-003, ADR-007, ADR-008); the container diagram below is drawn and awaits the owner's review** |
-| **C3 — Component** | Which components/modules inside the backend own each business operation and boundary? | **Decided 16 December 2026; drawing awaits review** |
-| **C4 — Code** | How do classes, interfaces and code collaborate inside a selected component? | **Selective: four areas decided 16 December 2026; drawings await review** |
+| **C2 — Container** | Which independently deployable applications and data stores form MealLoop? | **Choices decided (ADR-003, ADR-007, ADR-008); the container diagram below was reviewed and confirmed by the owner on 16 December 2026** |
+| **C3 — Component** | Which components/modules inside the backend own each business operation and boundary? | **Decided and reviewed 16 December 2026** |
+| **C4 — Code** | How do classes, interfaces and code collaborate inside a selected component? | **Selective: four areas decided and reviewed 16 December 2026** |
 
 "C4 model" is the name for all these views. A full class-level diagram is **not** a prerequisite for every feature. A C4 *container* means an application or data store that can execute or deploy separately, not a Docker container.
 
@@ -156,7 +156,7 @@ flowchart LR
 
 ## C2 — Container view
 
-> **Diagram awaiting the owner's review.** The container choices are decided by the owner: [ADR-003](../adr/ADR-003-approved-platform-backend-security.md) (platform, backend, security), [ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md) and [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md) (16 December 2026). The drawing itself has not been reviewed. None of this is SRM approval; hosting, the college server and SRM SSO still need SRM or the college to confirm.
+> **Diagram reviewed and confirmed by the owner on 16 December 2026.** The container choices are decided by the owner: [ADR-003](../adr/ADR-003-approved-platform-backend-security.md) (platform, backend, security), [ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md) and [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md) (16 December 2026). None of this is SRM approval; hosting, the college server and SRM SSO still need SRM or the college to confirm.
 
 ### Owner-approved C2 choices (ADR-003)
 
@@ -258,9 +258,9 @@ These are questions only. Nothing here is a design, and none is approved.
 - How is account administration audited (provisioning, role and scope changes, deactivation, reset initiation)?
 - How does the guardian screen (and the App Clip, if adopted) authenticate a guardian, given that phone control and live video are not proof of identity?
 
-## C3 — Component view (decisions made 16 December 2026, drawing awaiting review)
+## C3 — Component view (decided and reviewed 16 December 2026)
 
-> **Module choices decided on 16 December 2026 ([ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)); the drawing awaits the owner's review.** These are **internal** modules of the one Spring Boot deployable, not C2 containers. The module list follows [`../backend/BACKEND_PROPOSAL.md`](../backend/BACKEND_PROPOSAL.md).
+> **Module choices decided on 16 December 2026 ([ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)); the drawing was reviewed and confirmed by the owner.** These are **internal** modules of the one Spring Boot deployable, not C2 containers. The module list follows [`../backend/BACKEND_PROPOSAL.md`](../backend/BACKEND_PROPOSAL.md).
 
 ### Meal start and close: one owner (decided 16 December 2026)
 
@@ -333,7 +333,7 @@ Rules the diagram stands for: no module writes another module's tables or import
 
 ## C4 — Code level (decisions made 16 December 2026, selective)
 
-> **Rules decided on 16 December 2026 ([ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md), [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)); the drawings await the owner's review.** C4 is drawn only for the four areas below, where the rules are strict enough that the shape matters. No class names are fixed and no code exists. It uses only rules already in the PRD, the NFR and the December pack; anything still to settle is marked as a detail.
+> **Rules decided on 16 December 2026 ([ADR-007](../adr/ADR-007-offline-entry-and-c2-platform-choices.md), [ADR-008](../adr/ADR-008-c2-to-c4-architecture-decisions.md)); the drawings were reviewed and confirmed by the owner.** C4 is drawn only for the four areas below, where the rules are strict enough that the shape matters. No class names are fixed and no code exists. It uses only rules already in the PRD, the NFR and the December pack; anything still to settle is marked as a detail.
 
 ### 1. Record a meal entry (`dining-core`)
 
@@ -381,8 +381,11 @@ stateDiagram-v2
   GuardianAccepted --> WardenApproved: warden decision
   GuardianAccepted --> Rejected: warden decision
   WardenApproved --> PassSigned: signed pass issued
-  PassSigned --> Exited: gate exit
-  Exited --> Returned: gate return
+  PassSigned --> Exited: gate exit, server records it
+  PassSigned --> Expired: window ends with no exit
+  PassSigned --> Rejected: warden cancels, server refuses the exit
+  Exited --> Returned: gate return in the window
+  Exited --> ReturnedLate: gate return after the window, warden and guardian told
 ```
 
 - The guardian video check starts only after Accept; the warden is always the second approver.

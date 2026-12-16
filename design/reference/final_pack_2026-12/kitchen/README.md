@@ -12,7 +12,7 @@ Figma: page `16 Redesign 9 Dec`, section "Kitchen · Home controls (9 Dec)". The
 
 ## Assumptions to confirm
 - Auto-close buffer is 1 h 30 after the meal ends (SV1 decided 11 Dec). *Changed on 16 December 2026 by owner decision (ADR-008): 30 minutes after the meal ends.*
-- The Reopen link on the Closed state was assumed. *Changed on 16 December 2026 by owner decision (ADR-008): the link is removed; only the Admin reopens a closed meal. Frame `04_meal_closed` in Figma still shows the link and needs a redraw.*
+- The Reopen link on the Closed state was assumed. *Changed on 16 December 2026 by owner decision (ADR-008): the link is removed; only the Admin reopens a closed meal. The Figma frame `04_meal_closed` was redrawn on 16 December 2026; the exported SVG and PNG are not regenerated.*
 
 ## Not verified
 Not run in the app. Stand-in fonts; times and counts are illustrative.
