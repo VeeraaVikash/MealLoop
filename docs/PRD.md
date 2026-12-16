@@ -527,7 +527,7 @@ How entry is verified at the door. The entry QR confirms entry only (DI-7). The 
 
 **Source:** `design/reference/final_pack_2026-12/specs/door_scanner_spec.md` (Scan outcomes 5; Open items 2); owner decision in task prompt
 
-**Note.** Changed on 16 December 2026 by owner decision (`OPEN_DECISIONS.md` section 5). The earlier pilot rule, never record and no queue, is replaced by Pending entries kept on the device; nothing is recorded or shown as recorded until the server confirms it. Details still to settle by testing: the clock margin, which time counts for a late sync, and entries after the meal closed. See NFR-REL-005 in [`NFR.md`](NFR.md).
+**Note.** Changed on 16 December 2026 by owner decision ([ADR-007](adr/ADR-007-offline-entry-and-c2-platform-choices.md)). The earlier pilot rule, never record and no queue, is replaced by Pending entries kept on the device; nothing is recorded or shown as recorded until the server confirms it. Details still to settle by testing: the clock margin, which time counts for a late sync, and entries after the meal closed. See NFR-REL-005 in [`NFR.md`](NFR.md).
 
 #### FR-ATT-008 · Scanning is open only while the meal is in service
 
@@ -3126,7 +3126,7 @@ The full list, each with options and a suggested default, is in [`OPEN_DECISIONS
 - **Open (C1, December pack):** the pack has the Admin review and approve Community drafts before they publish, which differs from the automatic publication in FR-FB-005 and FR-AI-002. The requirement text is not changed until the owner answers.
 - Resolved on 9 December 2026: the vendor no longer receives or acknowledges the headcount (the Kitchen does, FR-HC-006); the vendor replies to issues the Admin sends (FR-VEN). Open: the wording of the Admin Community frames 08 to 12 ("the reply appears automatically; Log vendor reply is the fallback"), awaiting the owner.
 - Open: notification retry and escalation policy; SOS escalation targets; guardian authentication, and the authorized correction process for guardian contacts.
-- Scanner offline behaviour: decided on 16 December 2026 (Pending entries on the device, recorded only after the server confirms; see NFR-REL-005 and `OPEN_DECISIONS.md` section 5). Still to settle by testing: the clock margin, which time counts for a late sync, and entries after the meal closed.
+- Scanner offline behaviour: decided on 16 December 2026 (Pending entries on the device, recorded only after the server confirms; see NFR-REL-005 and [ADR-007](adr/ADR-007-offline-entry-and-c2-platform-choices.md)). Still to settle by testing: the clock margin, which time counts for a late sync, and entries after the meal closed.
 - Vendor communication channel: resolved by the issues-only scope; the fallback when the vendor cannot reach MealLoop is open.
 - The exact participation-credit and accuracy-bonus amounts, the redemption budget and reward values, and institutional approval of the incentive scheme; the reliable absence-verification method and the minimum verification coverage.
 - The production staff authentication and authorization mechanism (technical design).

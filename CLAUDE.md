@@ -31,7 +31,7 @@ Path-scoped rules load only when matching files are touched, so the invariants b
 
 ## Product rules that must not be broken
 - Missing data is never shown as zero. Forecast, approved headcount, sent-to-vendor headcount, actual entries and final entries are separate values. An entry QR proves entry, not that food was served.
-- An unverified scan or action is never recorded or shown as recorded or successful. An offline scan may be kept on the device as Pending, labelled "not yet confirmed", and becomes recorded only after the server confirms it (owner decision, 16 December 2026: `docs/OPEN_DECISIONS.md` section 5). A prototype result is never presented as confirmed by a live server.
+- An unverified scan or action is never recorded or shown as recorded or successful. An offline scan may be kept on the device as Pending, labelled "not yet confirmed", and becomes recorded only after the server confirms it (owner decision, 16 December 2026: [ADR-007](docs/adr/ADR-007-offline-entry-and-c2-platform-choices.md)). A prototype result is never presented as confirmed by a live server.
 - No hardcoded demo or sample data inside views. Demo data stays isolated from production configurations and is always labelled in code and documentation.
 - Outing sequence: student request, guardian decision, warden decision, signed pass, gate exit, gate return. No timeout approves anything.
 - The shared four-digit staff role password is a prototype interaction only, never production authentication.
