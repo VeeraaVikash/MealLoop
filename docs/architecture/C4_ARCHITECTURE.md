@@ -250,28 +250,79 @@ These are questions only. Nothing here is a design, and none is approved.
 - How is account administration audited (provisioning, role and scope changes, deactivation, reset initiation)?
 - How does the guardian page authenticate a guardian, given that phone control and live video are not proof of identity?
 
-## C3 — Next design pass (NOT yet accepted)
+## C3 — Component view (DRAFT, not yet reviewed)
 
-Proposed **internal** backend component/module candidates; these are NOT C2 deployment containers:
+> **UNREVIEWED DRAFT.** Nothing in C3 is approved. These are **internal** modules of the one Spring Boot deployable, not C2 containers. The module list follows [`../backend/BACKEND_PROPOSAL.md`](../backend/BACKEND_PROPOSAL.md).
 
-1. **Identity & Access:** principal/session, role assignment, mess/block policy, resource authorization, delegation.
-2. **Dining Core:** meals, intentions and cutoff, forecast versions, headcount approval/handoff, attendance entries and special passes.
-3. **Mess Operations:** start/close commands, shortages, SOS, waste reports, audit collaboration.
-4. **Feedback / Community / Rewards:** report classification and deterministic publication, moderation, credits, coverage-aware eligibility inputs.
-5. **Outings:** guardian acceptance and evidence references, warden decision, eligibility modes, signed pass and gate transitions.
-6. **Notifications:** transactional outbox, delivery status and escalation.
-7. **Optional intelligence boundary:** advisory only, independently replaceable.
+### Meal start and close: one owner (proposed, 16 December 2026)
 
-Before drawing C3 diagrams, verify **which module owns meal start/close**, since the existing backend proposal lists both Dining Core and Mess Operations responsibilities around meal lifecycle. One state machine must have one clear owner. Also establish no cross-module direct-table writes, and document read/query ownership and transactional boundaries.
+The owner said that **Kitchen Staff** start and close the meal (Supervisor removed, ADR-006). Taking that role decision to the backend, the proposal is:
 
-### C3 design work to complete
+- **`mess-ops` owns the meal lifecycle state machine** (scheduled, started, closed, reopened) in its own table: the state, who or what changed it (Kitchen Staff, or the timer), and when. The timer starts the meal at its set time and closes it 1 h 30 after the meal ends (SV1). Both the Kitchen Staff commands and the timer go through the same state machine.
+- **`dining-core` owns the meal itself** (messes, meals, menus, intentions, headcounts, entries) and **reads** the state through the `mess-ops` interface. It never writes it.
+- This replaces the earlier wording where `dining-core` published `MealStarted` and `MealClosed` while `mess-ops` owned the transitions. After this change only `mess-ops` publishes them.
 
-- Component diagrams for the critical **Dining/Entry** and **Outings/Evidence** slices (expand SOS and Community as needed).
-- Command/query ownership, cross-module contracts and outbox event definitions.
-- Duplicate handling and race conditions (scan vs close, two scanners, gate replay).
-- Manual entry/reconciliation provenance and coverage calculations.
-- Scoped access at both endpoint and object/file layers.
+This is a proposal for the owner to confirm. It answers task T20; it is not recorded as decided.
+
+### Component diagram
+
+```mermaid
+flowchart TB
+  ios["iOS app\nnine roles"]
+  subgraph backend["Spring Boot modular monolith — proposed"]
+    idm["Identity and Access\nprincipals, roles, scopes, mess and block policy"]
+    dining["dining-core\nmeals, menus, intentions, headcounts,\nentries, special passes"]
+    ops["mess-ops\nMEAL LIFECYCLE STATE MACHINE (start, close, reopen, timer),\nshortages, waste, SOS, staff passwords"]
+    com["Feedback, Community, Rewards\nreports, polls, news, comments, credits"]
+    out["outings\nrequest state machine, guardian evidence refs,\nwarden decision, gate exit and return"]
+    notif["notifications\noutbox, delivery attempts, push tokens"]
+    intel["intelligence (later, optional)\nadvisory only"]
+  end
+  db[("PostgreSQL\none schema area per module")]
+  files[("Private attachment storage")]
+  ios -->|"HTTPS"| idm
+  ios --> dining
+  ios --> ops
+  ios --> com
+  ios --> out
+  dining -->|"reads meal state (interface)"| ops
+  ops -->|"MealStarted, MealClosed, ShortageReported, SOSRaised"| notif
+  dining -->|"EntryRecorded, HeadcountSent"| notif
+  out -->|"GateExit, GateReturn"| notif
+  dining -->|"reads confirmed exits only (interface)"| out
+  out --> files
+  dining --> db
+  ops --> db
+  com --> db
+  out --> db
+  idm --> db
+  notif --> db
+  intel -. "reads exported verified data" .-> db
+```
+
+Rules the diagram stands for: no module writes another module's tables or imports its internals; a module reads another only through its public interface or events; events go through the outbox in the same transaction as the change.
+
+### Components and what each owns
+
+| Component | Owns | Reads from | Status |
+|---|---|---|---|
+| Identity and Access | principals, sessions, role and scope assignment, mess and block policy | none | Proposed |
+| `dining-core` | meals, menus, intentions and cutoff, forecast and headcount versions, entries, special passes | `mess-ops` (meal state), `outings` (confirmed exits) | Proposed |
+| `mess-ops` | **meal lifecycle state machine**, shortages, waste reports, SOS cases, staff role passwords | `dining-core` (meal and menu, through its interface) | Proposed; owner of start and close pending confirmation |
+| Feedback, Community, Rewards | reports, publication, moderation, News, Polls, comments, credits | `dining-core` (meal context) | Proposed; module name and placement open |
+| `outings` | outing requests and state machine, guardian evidence references, warden decisions, gate events | Identity (guardian and warden scope) | Proposed |
+| `notifications` | outbox, delivery attempts, push tokens | outbox only | Proposed |
+| `intelligence` | nothing in the core database | exported verified data | Later, optional |
+
+### Design work still to complete
+
+- Component diagrams for the **Dining/Entry** and **Outings/Evidence** slices in more detail (SOS and Community as needed).
+- Command and query ownership, cross-module contracts and outbox event definitions.
+- Duplicate handling and races: a scan arriving as the meal closes, two scanners, gate replay. The scan-versus-close rule depends on the open offline scan policy.
+- Manual entry and reconciliation provenance, and coverage calculations.
+- Scoped access at both the endpoint and the object or file layer.
 - Contention and response targets against NFR-REL-004 and NFR-PER-001/002.
+- Where Feedback, Community and Rewards live (own module or inside `mess-ops`). Not decided.
 
 ## C4 — Code level (selective, later)
 
