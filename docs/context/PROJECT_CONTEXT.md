@@ -43,7 +43,7 @@ The shared four-digit staff role password in the prototype is a **prototype inte
 
 - **Answers:** I'm in, Skip, Not sure, No response; changeable until two hours before the meal; voluntary; the entry QR is never locked. A student can also plan meals across the day-order cycle (Meal plan).
 - **Headcount:** six separate values, never merged (live forecast, cutoff forecast, approved, sent, actual entries, final entries). The Admin approves with a recorded reason, never automatically. The approved headcount and later changes go to **Kitchen Staff only**; the vendor never receives them.
-- **Meal control:** the meal starts by itself at its set time and closes by itself 1 h 30 after it ends; Kitchen Staff may start early or close once service is done.
+- **Meal control:** the meal starts by itself at its set time and closes by itself 30 minutes after it ends (changed on 16 December, ADR-008); Kitchen Staff may start early or close once service is done, and only the Admin can reopen.
 - **Scanning:** an offline or unverified scan is never recorded and never shown as recorded ("No connection. This entry is NOT recorded."); the policy for a later offline queue is open ([`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md)).
 - **Shortages, SOS and problem reports:** go to the Admin; an SOS reaches the Admin and Kitchen Staff at once; only the Admin closes it.
 - **Community:** the December pack has the Admin review drafts before publication (open question C1: it replaces the PRD's automatic publication and awaits the owner); Me too once per student per issue; "marked it fixed" is not "improvement verified". The Vendor's reply reaches the Admin, and students hear only what the Admin posts.

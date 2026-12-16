@@ -1132,14 +1132,14 @@ Before the meal the forecast, during it the live count, after it leftovers per d
 
 **Status:** `CONFIRMED` · **Roles:** Kitchen Staff
 
-**Statement.** Kitchen Staff can close the meal once service is done; otherwise it closes by itself 1 h 30 after the meal ends. Closing stops scanning and pass checks, and does not resolve a shortage or complete a waste report.
+**Statement.** Kitchen Staff can close the meal once service is done; otherwise it closes by itself 30 minutes after the meal ends (changed from 1 h 30 on 16 December 2026, ADR-008). Closing stops scanning and pass checks, and does not resolve a shortage or complete a waste report.
 
 **Acceptance criteria.**
 1. Given the meal is in service, when Kitchen Staff confirm Close meal in the Close lunch now? sheet, then the state becomes closed for every staff role and Kitchen Home says who closed it and when.
-2. Given nobody closes it, then it closes by itself 1 h 30 after the meal ends.
+2. Given nobody closes it, then it closes by itself 30 minutes after the meal ends.
 3. Given the meal is closed, then Final entries are shown, or Unavailable if missing and never zero.
 4. Given the meal was closed, then open shortages stay active and the waste report is not marked complete; waste and shortage notes stay open.
-5. Given the meal was closed by mistake, then a small Reopen link returns Kitchen Home to the live state (assumed in the pack, to confirm).
+5. Given the meal was closed by mistake, then only the Admin can reopen it and each reopen is audited. The Reopen link on Kitchen Home in the December pack is removed (owner decision, 16 December 2026, ADR-008); the pack frames are not yet redrawn.
 
 **Dependencies:** [FR-SUP-001](#fr-sup-001--kitchen-staff-start-the-meal-for-the-mess)
 
