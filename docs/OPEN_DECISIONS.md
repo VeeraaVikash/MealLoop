@@ -8,11 +8,11 @@ Older items raised while building the October and November prototype (entry and 
 
 ## 1. Decided, 9 to 16 December 2026
 
-Recorded with sources in [`adr/ADR-006-december-2026-decisions.md`](adr/ADR-006-december-2026-decisions.md) (9 to 11 December) and [`adr/ADR-007-offline-entry-and-c2-platform-choices.md`](adr/ADR-007-offline-entry-and-c2-platform-choices.md) (16 December).
+Recorded with sources in [`adr/ADR-006-december-2026-decisions.md`](adr/ADR-006-december-2026-decisions.md) (9 to 11 December) and [`adr/ADR-007-offline-entry-and-c2-platform-choices.md`](adr/ADR-007-offline-entry-and-c2-platform-choices.md) and [`adr/ADR-008-c2-to-c4-architecture-decisions.md`](adr/ADR-008-c2-to-c4-architecture-decisions.md) (16 December).
 
 | ID | Decision |
 |---|---|
-| SV1 | The meal starts by itself at its set time and closes by itself 1 h 30 after it ends; Kitchen Staff may start early or close once service is done |
+| SV1 | The meal starts by itself at its set time and closes by itself 30 minutes after it ends (changed from 1 h 30 on 16 December, ADR-008); Kitchen Staff may start early or close once service is done |
 | SV2, SV3, SV4, SV6 | No Supervisor and no Food Head: the Admin resolves shortages and SOS cases, handles problem reports and issues and resets the shared staff passwords; an SOS reaches the Admin and Kitchen Staff |
 | SV5, SV7 | The four mess supervisors leave the app; Door Scanner and Pass Desk keep their SOS panel |
 | (9 Dec) | Super Admin stays inside Admin (More, People and access); nine app roles |
@@ -25,6 +25,9 @@ Recorded with sources in [`adr/ADR-006-december-2026-decisions.md`](adr/ADR-006-
 | (16 Dec) offline scan | An offline QR or last-4 entry is kept on the device as Pending and recorded only after the server confirms it; the shared meal secret is held for 2 days (ADR-007) |
 | (16 Dec) App Clip | Guardian App Clip: real registration planned |
 | (16 Dec) C2 platform | Attachments on a college or own server; push through Apple and Firebase; polling now, server-sent events later |
+| (16 Dec) C2 sessions, hosting, sign-in | 7-day refresh token for now; backend and database on a college or own server; MealLoop accounts first and SRM SSO later (ADR-008) |
+| (16 Dec) C3 modules | `dining-core` owns the meal lifecycle; Feedback, Community and Rewards get their own module (ADR-008) |
+| (16 Dec) C4 rules | Late scans accepted and marked late; only the Admin reopens a meal; the meal closes 30 minutes after it ends; server-signed outing pass; an expired pass needs a new request; a late return is recorded late and the warden is told; every attachment deleted after 30 days (ADR-008) |
 
 ## 2. Awaiting Prasad (proposed, not decided)
 
@@ -59,8 +62,9 @@ Recorded with sources in [`adr/ADR-006-december-2026-decisions.md`](adr/ADR-006-
 | Menu and rewards | M1 to M6 (toast, one-week replace, weekday or day-order, remove or rename, non-veg shape, Tell students off) and R1 to R5 (penalties, who edits rules, rule for wrong regulars, applies from the next meal, ruler ranges) |
 | More | O1 (demo states only behind a debug flag) |
 | Offline entry details (the decision is made, see ADR-007) | The clock margin (the scanner accepts the current 10-second window plus or minus one; the margin is checked by testing), which time counts for a late sync (device time or server receive time), whether an entry made after the meal closed is refused or accepted as a late entry, and whether the scanner shows a student name offline (today: only valid or invalid) |
-| C2 platform details (the choices are made, see ADR-007) | Which college server holds attachments and where it is hosted, with access rules, retention and deletion; Apple push and Firebase account setup; the polling interval and when to move to server-sent events; the Apple Developer account, domain and review for the App Clip |
-| C2 choices not made yet | Sessions (refresh-token lifetime, device policy, instant revocation), hosting, and the SRM SSO protocol. None blocks the first backend slice |
+| C2 platform details (the choices are made, see ADR-007 and ADR-008) | Which college server holds the backend, database and attachments, how it is hosted and confirmed with SRM or the college; Apple push and Firebase account setup; the polling interval and when to move to server-sent events; the Apple Developer account, domain and review for the App Clip; the session device policy and instant revocation; SRM SSO when SRM confirms it |
+| Meal rules details (the decisions are made, see ADR-008) | Whether every mess uses breakfast 7:00 to 9:00, lunch 11:30 to 2:00 and dinner 7:30 to 9:00 pm; the Admin reopen in the apps and removing the Kitchen Reopen link from the pack design; the name of the `engagement` module |
+| Outing pass details (the decisions are made, see ADR-008) | The signature details of the server-signed pass; whether a Gate that cannot reach the server checks a signed pass offline and records the exit as Pending; how a cancelled pass reaches an offline Gate |
 
 ## 5. Product items still open since October
 
