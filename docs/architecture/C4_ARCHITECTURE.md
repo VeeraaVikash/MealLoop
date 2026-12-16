@@ -386,7 +386,7 @@ stateDiagram-v2
 ```
 
 - The guardian video check starts only after Accept; the warden is always the second approver.
-- **Decided 16 Dec 2026 (ADR-008):** the pass is a server-signed pass; the Gate app checks the signature and the window, and the server records exit and return. An unused pass expires, nothing is recorded as an exit, the student and warden are told, and the student requests again. A late return is recorded with a late flag and the warden and guardian are notified; nothing is approved automatically. **To settle while building:** the signature details, whether an offline Gate checks a signed pass, and how a cancelled pass reaches an offline Gate.
+- **Decided 16 Dec 2026 (ADR-008):** the pass is a server-signed pass; the Gate app checks the signature and the window, and the server records exit and return. An unused pass expires, nothing is recorded as an exit, the student and warden are told, and the student requests again. A late return is recorded with a late flag and the warden and guardian are notified; nothing is approved automatically. The server signs the pass payload with a private key (working choice Ed25519); the Gate holds only the public key. The Gate has no offline exit or return: the server records them only when it confirms, so a cancelled pass is refused; without a connection staff use the manual continuity route and the warden is told.
 
 ### 4. Authorization and evidence access
 

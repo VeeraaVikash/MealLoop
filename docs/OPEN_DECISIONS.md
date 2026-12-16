@@ -63,8 +63,8 @@ Recorded with sources in [`adr/ADR-006-december-2026-decisions.md`](adr/ADR-006-
 | More | O1 (demo states only behind a debug flag) |
 | Offline entry details (the decision is made, see ADR-007) | The clock margin (the scanner accepts the current 10-second window plus or minus one; the margin is checked by testing), which time counts for a late sync (device time or server receive time), whether an entry made after the meal closed is refused or accepted as a late entry, and whether the scanner shows a student name offline (today: only valid or invalid) |
 | C2 platform details (the choices are made, see ADR-007 and ADR-008) | Which college server holds the backend, database and attachments, how it is hosted and confirmed with SRM or the college; Apple push and Firebase account setup; the polling interval and when to move to server-sent events; the Apple Developer account, domain and review for the App Clip; the session device policy and instant revocation; SRM SSO when SRM confirms it |
-| Meal rules details (the decisions are made, see ADR-008) | Whether every mess uses breakfast 7:00 to 9:00, lunch 11:30 to 2:00 and dinner 7:30 to 9:00 pm; the Admin reopen in the apps and removing the Kitchen Reopen link from the pack design; the name of the `engagement` module |
-| Outing pass details (the decisions are made, see ADR-008) | The signature details of the server-signed pass; whether a Gate that cannot reach the server checks a signed pass offline and records the exit as Pending; how a cancelled pass reaches an offline Gate |
+| Meal rules details (the decisions are made, see ADR-008) | Redraw Kitchen `04_meal_closed` in Figma without the Reopen link and show the Admin reopen; the name of the `engagement` module |
+| Outing pass details (the decisions are made, see ADR-008) | The Ed25519 signature is the working choice, settled when building; how the Gate app shows the manual route when offline |
 
 ## 5. Product items still open since October
 

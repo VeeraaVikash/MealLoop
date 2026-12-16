@@ -26,19 +26,20 @@
 
 | Choice | Decision |
 |---|---|
-| Meal times and close | The owner gave these meal times: breakfast 7:00 to 9:00, lunch 11:30 to 2:00 pm, dinner 7:30 to 9:00 pm. A meal starts by itself at its start time and closes by itself 30 minutes after it ends (replaces 1 h 30). Whether every mess uses these times is to confirm |
+| Meal times and close | Every mess uses these meal times: breakfast 7:00 to 9:00, lunch 11:30 to 2:00 pm, dinner 7:30 to 9:00 pm. A meal starts by itself at its start time and closes by itself 30 minutes after it ends (replaces 1 h 30): breakfast closes 9:30, lunch 2:30 pm, dinner 9:30 pm |
 | Reopen | Only the Admin can reopen a closed meal. The Kitchen Home Reopen link of the pack is removed; the pack frames are not redrawn here |
 | Scan after close | Every scan that reaches the server after the meal has closed is accepted as a late entry, marked late, and the Admin sees it |
-| Pass token | A server-signed outing pass. The server signs each approved pass with its window; the Gate app checks the signature and the window, and the server records exit and return. The signature details are settled when building |
+| Pass token | A server-signed outing pass. When the warden approves, the server signs the pass payload (pass ID, student ID, outing window start and end, issued time) with a private key that never leaves the server. The QR holds the payload and the signature. The Gate app holds only the matching public key, so it can check a pass but cannot make one. The working choice is an Ed25519 signature, settled when building |
+| Gate with no connection | No offline outing exit or return. The Gate checks the signature and window, and the server records the exit or return only when it confirms; a pass the warden cancelled is refused because the server is the truth. Without a connection staff use the authorized manual continuity route (NFR-REL-006) and the warden is told. The return follows the same rule for consistency; the owner decided it for the exit |
 | Expired unused pass | The pass expires, nothing is recorded as an exit, the student and warden are told, and the student requests again. No timeout approves anything |
 | Late return | The gate return is recorded with a late flag and the warden and guardian are notified. Nothing is changed or approved automatically |
 | Attachment retention | Every attachment, including the guardian video, is deleted 30 days after it is stored |
 
 ## Settled while building
 
-These are details inside the decisions above. See [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md) section 4: whether every mess uses the same meal times, and how the Admin reopen and the removed Kitchen Reopen link appear in the apps; whether a Gate that cannot reach the server checks a signed pass offline and records the exit as Pending, and how a pass cancelled after it was issued reaches an offline Gate; the device policy and instant revocation for sessions; and the name of the `engagement` module.
+These are details inside the decisions above, not open questions about them. See [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md) section 4: the device policy and instant revocation for sessions, and the name of the `engagement` module.
 
 ## Consequences
 
 - PRD FR-SUP-002 (close after 30 minutes, reopen by the Admin), the backend proposal, ADR-006 SV1 and the C4 text were updated to match.
-- The Kitchen Home design of the December pack still shows a Reopen link. It needs a design change before it is built; this ADR does not redraw it.
+- The December pack text was updated with change notes (README, OPEN_DECISIONS, kitchen README, FLOW_MAPS and others). The Figma and image frames are not redrawn: Kitchen `04_meal_closed` still shows the Reopen link and needs a redraw.
