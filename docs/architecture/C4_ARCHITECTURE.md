@@ -115,7 +115,7 @@ flowchart LR
   ven -. "sees issues only, never the headcount" .-> ml
 ```
 
-**Undecided pieces for the wider diagram (task T01).** These are not in C1 because each is inside MealLoop or a client, not an outside system. They are drawn on the C2 diagram next and marked undecided there: the Guardian App Clip, the scanner's offline storage, and private attachments.
+**Undecided pieces for the wider diagram (task T01).** These are not in C1 because each is inside MealLoop or a client, not an outside system. They are drawn on the C2 diagram next and marked undecided there: the Guardian App Clip (real registration planned), the scanner's offline storage (pending entries, decided 16 December 2026), and private attachments.
 
 **Legend.** Solid line: a confirmed relationship, where users use MealLoop. Dashed line: an unverified integration or an undecided or institutional dependency; it must not be read as an existing or available integration. "Confirmed direction" in the table below means the owner approved the boundary, not that the integration exists.
 
@@ -145,7 +145,7 @@ flowchart LR
 1. Student intention is not attendance; a QR entry confirms entry, not food served or consumed (PRD DI-1, DI-3, DI-7).
 2. Live forecast, Cutoff forecast, Approved headcount, Sent (published-to-vendor) headcount, Actual entries and Final entries are separate facts (FR-HC-002).
 3. AI cannot independently grant safety permissions or block core dining (NFR-REL-008).
-4. No offline scan or pass check is represented as a digitally recorded success during the pilot (NFR-REL-001, NFR-REL-005); authorized manual continuity is **separate**, with audited reconciliation.
+4. No offline scan or pass check is represented as a digitally recorded success during the pilot (NFR-REL-001, NFR-REL-005); authorized manual continuity is **separate**, with audited reconciliation. *Decided 16 December 2026, not yet written into this rule's wording:* offline entries are kept on the device as Pending, never shown as recorded, and sent to the server later (OPEN_DECISIONS section 5).
 5. Outing activation, guardian video collection, retention and real reward redemption remain subject to SRM approval (NFR-DEP-004).
 6. Initial digital outing **pilot eligibility** covers the SRM-authorized cohort without participation/reliability enforcement; post-pilot eligibility requires both based on validated evidence (FR-OUT-024, FR-OUT-028).
 7. Identity has two arrangements: SRM SSO for Students and Super Admins (feasibility unverified) and individual MealLoop-managed accounts for all other internal users, including the vendor (FR-ID-001, FR-ID-002). Production actions are individually attributable (FR-ATT-015). The shared four-digit role password is a prototype interaction only (FR-ATT-013).
@@ -174,8 +174,8 @@ flowchart LR
 flowchart TB
   subgraph Clients["MealLoop client"]
     ios["One iOS app\nSwiftUI, nine roles\nGuardian is a screen of this app"]
-    clip["Guardian App Clip\nUNDECIDED: real registration or local demo"]
-    scan["Scanner offline storage\nUNDECIDED: today nothing is recorded offline"]
+    clip["Guardian App Clip\nPLANNED: real registration (owner, 16 Dec); setup open"]
+    scan["Scanner offline storage\nPending entries on the device, never shown as recorded\nDecided 16 Dec 2026"]
   end
   subgraph Server["MealLoop server boundary — proposed"]
     api["Backend application\nSpring Boot modular monolith\nHTTPS API, business rules, authorization, audit, outbox"]
@@ -187,8 +187,8 @@ flowchart TB
   push["External push / messaging\nProvider TBD"]
   ai["Optional intelligence computation\nNot on critical write paths"]
   ios -->|"Authenticated HTTPS; updates mechanism TBD"| api
-  clip -. "if adopted" .-> api
-  scan -. "if adopted; never shown as recorded" .-> ios
+  clip -. "planned" .-> api
+  scan -. "sent when online; deleted after server confirms" .-> ios
   api <-->|"Transactional writes/reads"| db
   api <-->|"Authorized upload initiation / attachment access"| evidence
   api -. "Identity validation if integrated" .-> idp
@@ -197,15 +197,15 @@ flowchart TB
   api -. "Nonblocking advisory input/output only" .-> ai
 ```
 
-**Redrawn 16 December 2026.** The diagram now shows one native iOS application for all nine roles, with Guardian as a screen of it (ADR-003, A1), instead of a separate Guardian mobile-web client. This resolves the drawing side of C-34; the guardian authentication question (P78) stays open. Three pieces are placed and marked undecided, as task T01 of [`../PLAN.md`](../PLAN.md) asks: the Guardian App Clip (Prasad's remark 1), the scanner's offline storage (see the offline scan policy in [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md); until it is decided, an offline scan is never recorded) and private attachment storage (guardian video is checked on the phone and the uploaded video is kept 30 days, December pack G6). The diagram is still not owner-reviewed. The **first backend slice** (Student answer saved by the server, Admin count read from it) uses only the iOS app, the backend and PostgreSQL; nothing else on the diagram is built or needed for it.
+**Redrawn 16 December 2026.** The diagram now shows one native iOS application for all nine roles, with Guardian as a screen of it (ADR-003, A1), instead of a separate Guardian mobile-web client. This resolves the drawing side of C-34; the guardian authentication question (P78) stays open. Three pieces are placed, as task T01 of [`../PLAN.md`](../PLAN.md) asks: the Guardian App Clip (Prasad's remark 1; real registration planned by the owner on 16 December, setup open), the scanner's offline storage (decided on 16 December: Pending entries on the device, never shown as recorded; the rule text in other files is still to be updated, see [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md) section 5) and private attachment storage (guardian video is checked on the phone and the uploaded video is kept 30 days, December pack G6). The diagram is still not owner-reviewed. The **first backend slice** (Student answer saved by the server, Admin count read from it) uses only the iOS app, the backend and PostgreSQL; nothing else on the diagram is built or needed for it.
 
 ### Container responsibilities and boundaries
 
 | Container | Responsibility | Important restrictions | Decision status |
 |---|---|---|---|
 | **SwiftUI iOS application** | Role-specific interfaces for all nine roles (Guardian included), accessibility, request and state presentation, demo/API switch | Never commit attendance locally; no protected decision based on device clock; no demo data in release | Client foundation exists; backend integration unimplemented |
-| **Guardian App Clip** | A light entry for a guardian who has not installed the app: Accept or Reject, then the video check | Not decided; real registration or a local demo only. Verification evidence is not proof of identity; cannot bypass the warden | Undecided (Prasad's remark 1) |
-| **Scanner offline storage** | Would hold scans made without a connection | Today nothing is recorded offline and an offline scan is never shown as recorded. Durable pending scans with later reconciliation is option B in the offline scan policy | Undecided (owner) |
+| **Guardian App Clip** | A light entry for a guardian who has not installed the app: Accept or Reject, then the video check | Real registration planned (owner, 16 Dec 2026). Needs Apple setup, a domain and review. Verification evidence is not proof of identity; cannot bypass the warden | Planned, setup open (Prasad's remark 1) |
+| **Scanner offline storage** | Would hold scans made without a connection | Offline dynamic-QR scans and last-4 fallback entries are kept on the device as Pending, never shown as recorded. The app sends them automatically when online (and a Send now button), the server confirms each, then the device deletes it (option B, decided 16 Dec 2026). The phone holds the shared meal secrets for 2 days in the Keychain | Decided; the rule text in `CLAUDE.md`, PRD and NFR is still to be updated |
 | **Backend application** | Identity and scoped authorization, state machines, transactional commands, reporting/query APIs, audit, event recording | No shared four-digit staff password as sole production identity; no synchronous AI dependency in core transactions | Proposed Spring Boot monolith |
 | **PostgreSQL** | Canonical records, uniqueness and integrity constraints, audit metadata, outbox | Incomplete data never coerced to zero; approved/forecast/sent/actual/final quantities do not alias | Proposed |
 | **Private attachment storage** | Guardian video (kept 30 days) and approved attachments | Backend-authorized access only, encryption, retention/deletion policies; location and provider need approval | Proposed; not selected |
@@ -324,7 +324,7 @@ Rules the diagram stands for: no module writes another module's tables or import
 
 - Component diagrams for the **Dining/Entry** and **Outings/Evidence** slices in more detail (SOS and Community as needed).
 - Command and query ownership, cross-module contracts and outbox event definitions.
-- Duplicate handling and races: a scan arriving as the meal closes, two scanners, gate replay. The scan-versus-close rule depends on the open offline scan policy.
+- Duplicate handling and races: a scan arriving as the meal closes, two scanners, gate replay. The scan-versus-close rule, including late syncs of offline Pending entries, is still open.
 - Manual entry and reconciliation provenance, and coverage calculations.
 - Scoped access at both the endpoint and the object or file layer.
 - Contention and response targets against NFR-REL-004 and NFR-PER-001/002.
@@ -352,7 +352,7 @@ flowchart LR
 
 - Only a committed response can show **Recorded**. A timeout needs an idempotent status check before any retry and is never assumed to have failed or succeeded.
 - Two scanners and a replay cannot count twice: the unique key decides, not the client.
-- **OPEN:** what happens to a scan made with no connection. Today it is never recorded or shown as recorded; durable pending scans with later reconciliation is option B in the offline scan policy ([`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md)).
+- **Offline (decided 16 Dec 2026):** a scan or last-4 entry made with no connection is saved on the device as Pending and never shown as recorded. The app sends it when online; the same unique key and idempotency key apply, and the device deletes its copy only after the server confirms. **To settle by testing:** which time counts, the clock margin, no-match or several-match last-4 entries (Admin review list), and the secret on a staff phone (accepted pilot risk, signing keys later). See [`../OPEN_DECISIONS.md`](../OPEN_DECISIONS.md) section 5.
 - **OPEN:** whether a scan that arrives after the meal has closed is refused or accepted as a late entry.
 
 ### 2. Meal lifecycle state machine (`mess-ops`, proposed)
