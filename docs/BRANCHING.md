@@ -27,6 +27,7 @@ Conventional Commits: `type(scope): summary`, for example `feat(ios): add Kitche
 - Title uses the commit format. One purpose, small, linked to the requirement IDs or issues it addresses.
 - At least **one review by a teammate who did not write it** before merging. Fill in the template honestly (what was verified and what was not).
 - Code pull requests must build and pass tests before review. Never merge work that is unverified.
+- **Deadline exception, until 21 December 2026 (owner decision, 18 December 2026):** a pull request that does not change a shared contract may be merged by its author once its checks pass, with "self-merged, deadline exception" written in the description. A shared contract is `docs/backend/openapi.yaml`, a shared domain model or a shared repository protocol. A change to any of those still needs one teammate's review before it merges; the contract owner reads it. After 21 December the review rule above applies to every pull request again unless the owner extends this.
 - **Stacked pull requests:** allowed up to two or three levels. Each PR's base is the branch below it. After the lower PR merges, retarget the next PR to `main` and rebase if needed.
 - Prefer squash-merge to keep `main` readable. Delete the branch after merging.
 
