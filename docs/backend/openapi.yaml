@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: MealLoop API (first slice)
-  version: 0.3.0-draft
+  version: 0.3.1-draft
   description: |
     PROPOSAL. REST contracts for the shared dining operations the iOS `RemoteAPI` calls (student answers, headcount,
     door entry, meal state, shortages, waste reports, SOS, sign-in). Nothing here is implemented and no server exists.
@@ -13,16 +13,18 @@ info:
       operation; each is marked "DRAFT 0.2.0". Some 0.1.0 shapes changed to match the domain models (Headcount,
       MealStatus, EntryRequest, EntryRecorded, Shortage). docs/OPEN_DECISIONS.md (NET-5 to NET-12) lists every change.
 
-    December 2026 note (15 Dec 2026, docs/adr/ADR-006-december-2026-decisions.md). The October role names below are
-    not yet regenerated. Read them as follows until the contract is revised for the December roles:
-    - `supervisor`: starting and closing a meal (/start, /close) is Kitchen Staff (`kitchenStaff`); resolving a
-      shortage, seeing its report, reading waste and closing an SOS case (/shortages/.../resolution, /seen,
-      /sos-cases/.../close) is the Admin (`admin`); there is no Supervisor role.
-    - `superAdmin` and "Food Head" are the Admin (`admin`); Super Admin is a scope inside Admin.
-    - `vendor`: the vendor sees only issues the Admin sends and replies; /meals/{mealId}/headcount/publication and
-      /headcount/acknowledgment (a vendor receiving or acknowledging the headcount) are superseded: the approved
-      headcount goes to Kitchen Staff only.
-    - The enum values (Role, StaffRole) and the field `supervisorName` still carry the October names.
+    December 2026 roles (docs/adr/ADR-006-december-2026-decisions.md). There are nine app roles: student, admin,
+    kitchenStaff, doorScanner, passDesk, vendor, guardian, warden, gate. Revised in 0.3.1 (18 Dec 2026):
+    - The Supervisor and Food Head roles are removed. Starting and closing a meal (/start, /close) is Kitchen Staff
+      (`kitchenStaff`); resolving a shortage, seeing its report, reading waste and closing an SOS case
+      (/shortages/.../resolution, /seen, /sos-cases/.../close) is the Admin (`admin`).
+    - `superAdmin` is removed from the Role enum: Super Admin is a scope inside Admin. How a sign-in carries that
+      all-mess scope is not decided yet (docs/OPEN_DECISIONS.md); `scope.kind` still lists only `mess` and `hostel`.
+    - The field `supervisorName` is removed from the staff sign-in result (there is no Supervisor to name).
+    - `vendor`: the vendor sees only issues the Admin sends and replies. The operations
+      /meals/{mealId}/headcount/publication and /headcount/acknowledgment (a vendor receiving or acknowledging the
+      headcount) are superseded and stay listed only until they are removed: the approved headcount goes to Kitchen
+      Staff only, and no implementation should build them.
     16 December 2026 additions (0.3.0, docs/adr/ADR-007 and ADR-008; still a draft, nothing is implemented):
     - /meals/{mealId}/reopen is new: only the Admin reopens a closed meal, and each reopen is audited. A meal starts at
       its set time and closes by itself 30 minutes after it ends (ADR-008); Kitchen Staff may start early or close.
@@ -194,7 +196,7 @@ paths:
       tags: [Headcount]
       operationId: getHeadcount
       summary: Forecast, headcount sent to the vendor, and the vendor reply
-      description: 'Roles: admin, supervisor, kitchenStaff (forecast only before the meal).'
+      description: 'Roles: admin, kitchenStaff (forecast only before the meal).'
       parameters:
         - $ref: '#/components/parameters/MealId'
       responses:
@@ -236,7 +238,7 @@ paths:
       tags: [Meals]
       operationId: startMeal
       summary: Start the meal (Door Scanner and Pass Desk open)
-      description: 'Roles: kitchenStaff (December 2026; the Supervisor role is removed).'
+      description: 'Roles: kitchenStaff (December 2026). The meal also starts by itself at its set time.'
       parameters:
         - $ref: '#/components/parameters/MealId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -360,7 +362,7 @@ paths:
       tags: [Entries]
       operationId: getEntryCount
       summary: Students entered so far (live) or final entries after the meal closed
-      description: 'Roles: kitchenStaff, supervisor, doorScanner, admin. Never meals served.'
+      description: 'Roles: kitchenStaff, doorScanner, admin. Never meals served.'
       parameters:
         - $ref: '#/components/parameters/MealId'
         - name: kind
@@ -388,7 +390,7 @@ paths:
       tags: [Shortages]
       operationId: listShortages
       summary: DRAFT 0.2.0. Shortages reported for a meal
-      description: 'Roles: kitchenStaff, passDesk, supervisor, admin.'
+      description: 'Roles: kitchenStaff, passDesk, admin.'
       parameters:
         - $ref: '#/components/parameters/MealId'
       responses:
@@ -407,7 +409,7 @@ paths:
     post:
       tags: [Shortages]
       operationId: reportShortage
-      summary: Report food running short (to the Supervisor of the mess)
+      summary: Report food running short (to the Admin of the mess)
       description: 'Roles: kitchenStaff, passDesk.'
       parameters:
         - $ref: '#/components/parameters/MealId'
@@ -420,7 +422,7 @@ paths:
               $ref: '#/components/schemas/ShortageReport'
       responses:
         '201':
-          description: Reported. Delivery to the Supervisor is retried from a durable record.
+          description: Reported. Delivery to the Admin is retried from a durable record.
           content:
             application/json:
               schema:
@@ -437,7 +439,7 @@ paths:
       tags: [Waste reports]
       operationId: getWasteReport
       summary: The meal's waste report (or an empty one with every field notEntered)
-      description: 'Roles: kitchenStaff; supervisor and admin read only.'
+      description: 'Roles: kitchenStaff; admin reads only.'
       parameters:
         - $ref: '#/components/parameters/MealId'
       responses:
@@ -515,7 +517,7 @@ paths:
       tags: [Meals]
       operationId: listMealHistory
       summary: DRAFT 0.2.0. Closed meals of a mess, newest first
-      description: 'Roles: kitchenStaff, supervisor, admin. Read only. A value the record does not have is null or `unavailable`, never 0.'
+      description: 'Roles: kitchenStaff, admin. Read only. A value the record does not have is null or `unavailable`, never 0.'
       parameters:
         - $ref: '#/components/parameters/MessId'
       responses:
@@ -559,7 +561,7 @@ paths:
       tags: [Intentions]
       operationId: getAnswerCounts
       summary: DRAFT 0.2.0. How many students gave each answer
-      description: 'Roles: admin, supervisor. Counts only; a forecast is never derived from them by the client.'
+      description: 'Roles: admin. Counts only; a forecast is never derived from them by the client.'
       parameters:
         - $ref: '#/components/parameters/MealId'
       responses:
@@ -578,7 +580,7 @@ paths:
     put:
       tags: [Headcount]
       operationId: approveHeadcount
-      summary: DRAFT 0.2.0. Approve the headcount (Food Head / Admin)
+      summary: DRAFT 0.2.0. Approve the headcount (Admin)
       description: |
         'Roles: admin.' A count that differs from the forecast or an earlier approval needs a reason. Repeating the same
         count changes nothing. Refused once the headcount has been sent (`invalid_state`). Never automatic (FR-HC-005).
@@ -669,7 +671,7 @@ paths:
       tags: [Entries]
       operationId: listEnteredWithoutAnswer
       summary: DRAFT 0.2.0. Students who entered without answering
-      description: 'Roles: doorScanner, supervisor (P12). Not a vote and never mixed with answers.'
+      description: 'Roles: doorScanner, admin (P12). Not a vote and never mixed with answers.'
       parameters:
         - $ref: '#/components/parameters/MealId'
       responses:
@@ -745,7 +747,7 @@ paths:
       tags: [Shortages]
       operationId: resolveShortage
       summary: DRAFT 0.2.0. Mark a shortage resolved
-      description: 'Roles: supervisor. A repeat keeps the first resolution.'
+      description: 'Roles: admin. A repeat keeps the first resolution.'
       parameters:
         - $ref: '#/components/parameters/ShortageId'
       responses:
@@ -766,8 +768,8 @@ paths:
     put:
       tags: [Shortages]
       operationId: markShortageSeen
-      summary: DRAFT 0.2.0. The Supervisor has read the report
-      description: 'Roles: supervisor. Sets `delivery.status` to `seen`; a repeat keeps the first sighting.'
+      summary: DRAFT 0.2.0. The Admin has read the report
+      description: 'Roles: admin. Sets `delivery.status` to `seen`; a repeat keeps the first sighting.'
       parameters:
         - $ref: '#/components/parameters/ShortageId'
       responses:
@@ -789,7 +791,7 @@ paths:
       tags: [Waste reports]
       operationId: getWasteReportSummary
       summary: DRAFT 0.2.0. Status and progress of the waste report, without its rows
-      description: 'Roles: kitchenStaff, supervisor, admin.'
+      description: 'Roles: kitchenStaff, admin.'
       parameters:
         - $ref: '#/components/parameters/MealId'
       responses:
@@ -908,7 +910,7 @@ paths:
       tags: [SOS]
       operationId: closeSOS
       summary: DRAFT 0.2.0. Close the case
-      description: 'Roles: supervisor only. A repeat keeps the first closing.'
+      description: 'Roles: admin only. A repeat keeps the first closing.'
       parameters:
         - $ref: '#/components/parameters/SOSCaseId'
       responses:
@@ -931,7 +933,7 @@ paths:
       operationId: createSession
       summary: DRAFT 0.2.0. Sign in with email and password; returns an opaque bearer credential
       description: |
-        Accounts other than students (Food Head, Super Admin, Vendor, Guardian, Warden, Gate and staff). The credential
+        Accounts other than students (Admin including Super Admin, Vendor, Guardian, Warden, Gate and staff). The credential
         is opaque (ADR-005): the server keeps only a verifier with its user, device, expiry and revocation status. Its
         format, entropy, lifetimes, renewal, device limits and rate limiting are open (ADR-005, NET-10). A wrong email
         or password is one `401 invalid_credentials`, never saying which.
@@ -1085,8 +1087,8 @@ components:
 
     Role:
       type: string
-      description: The 11 approved roles (ADR-003). DRAFT 0.2.0 adds superAdmin and vendor.
-      enum: [student, superAdmin, admin, supervisor, kitchenStaff, doorScanner, passDesk, vendor, guardian, warden, gate]
+      description: The 9 app roles (ADR-006, December 2026). Super Admin is a scope inside admin, not a role.
+      enum: [student, admin, kitchenStaff, doorScanner, passDesk, vendor, guardian, warden, gate]
 
     StaffSessionRequest:
       type: object
@@ -1096,7 +1098,7 @@ components:
           type: string
         role:
           type: string
-          enum: [doorScanner, passDesk, kitchenStaff, supervisor]
+          enum: [doorScanner, passDesk, kitchenStaff]
         password:
           type: string
           pattern: '^[0-9]{4}$'
@@ -1174,12 +1176,12 @@ components:
           type: string
           format: date-time
           nullable: true
-          description: DRAFT 0.2.0. Null until the Supervisor starts the meal.
+          description: DRAFT 0.2.0. Null until the meal starts (at its set time, or Kitchen Staff earlier).
         closedAt:
           type: string
           format: date-time
           nullable: true
-          description: DRAFT 0.2.0. Null until the Supervisor closes the meal.
+          description: DRAFT 0.2.0. Null until the meal closes (30 minutes after it ends, or Kitchen Staff earlier).
 
     MealStatus:
       description: DRAFT 0.2.0 (was mealId, state, startedAt, closedAt). The state together with the meal it belongs to, which every staff screen shows.
@@ -1457,7 +1459,7 @@ components:
             status:
               type: string
               enum: [sent, seen]
-              description: '`seen` only when the Supervisor confirmed it.'
+              description: '`seen` only when the Admin confirmed it.'
             at:
               type: string
               format: date-time
@@ -1722,7 +1724,7 @@ components:
           minLength: 1
 
     SOSCase:
-      description: DRAFT 0.2.0. Only the Supervisor closes a case; a claim or a check does not close it.
+      description: DRAFT 0.2.0. Only the Admin closes a case; a claim or a check does not close it.
       type: object
       required: [id, messId, title, place, raisedAt, checks, status]
       properties:
@@ -1832,15 +1834,13 @@ components:
         staff:
           type: object
           nullable: true
-          required: [role, mess, staffInitials, supervisorName]
+          required: [role, mess, staffInitials]
           properties:
             role:
               $ref: '#/components/schemas/Role'
             mess:
               $ref: '#/components/schemas/Mess'
             staffInitials:
-              type: string
-            supervisorName:
               type: string
         student:
           type: object
